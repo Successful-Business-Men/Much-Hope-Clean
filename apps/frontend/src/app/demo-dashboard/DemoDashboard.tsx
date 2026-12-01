@@ -16,7 +16,7 @@ function Inner() {
   return (
     <MuchHopeDashboard
       role={role}
-      userName={role === "admin" ? "Demo Staff" : "Demo Volunteer"}
+      userName={role === "admin" ? "Paul Rivera" : "Carol Jensen"}
       userEmail="demo@example.org"
       onSignOut={() => router.push("/demo")}
     />

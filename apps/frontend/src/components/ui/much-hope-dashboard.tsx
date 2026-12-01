@@ -1,22 +1,21 @@
 "use client";
 
 /*
-  Much Hope dashboard: the signed-in home for the owner, admins and volunteers.
+  Much Hope dashboard: the signed-in home for staff and volunteers.
 
-  Built for Much Hope:
-  brand purple and gold, Apple Human Interface Guidelines, and readability for
-  older volunteers with low vision and little computer experience:
+  Built in the public site's look (cream grounds, brand purple and gold,
+  Playfair Display headings, Inter text) and for older volunteers with low
+  vision and little computer experience:
 
   - Body text is 18px and nothing is smaller than 16px. Settings > Text size
     enlarges everything by 20% or 40%, and the choice is remembered.
   - Every control is at least 48px tall, and buttons are labelled in words.
-  - Colors pass WCAG AA (body text 9:1 or better). Gold is only used as a fill
-    behind dark text, or on purple, never as text on white.
+  - Colors pass WCAG AA. Gold carries text only in its darkest shade.
   - Status is shown with words and icons, never color alone.
-  - Light and dark follow the computer's own setting (no separate switch).
   - Motion is short and turns off when "Reduce motion" is on.
 
-  The numbers are sample data until the dashboard is connected to MongoDB.
+  Everything shown is sample data until the dashboard is connected to the
+  database. Dates are worked out from today, so the sample stays current.
 */
 
 import "@/styles/dashboard-tailwind.css";
@@ -38,6 +37,7 @@ import {
   Bell,
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
@@ -46,18 +46,15 @@ import {
   HandHeart,
   HeartHandshake,
   House,
-  Info,
   ListChecks,
   LogOut,
   MapPin,
   Menu,
-  Play,
+  Navigation,
+  Package,
   Plus,
-  RotateCcw,
-  Search,
   Settings,
   Type,
-  UserPlus,
   UserRound,
   Users,
   X,
@@ -69,45 +66,58 @@ import {
 export type DashboardRole = "admin" | "volunteer";
 type View = "home" | "todo" | "calendar" | "settings";
 type TextSize = 1 | 2 | 3;
-type Kind = "outreach" | "packing" | "training" | "meeting" | "deadline";
-type Status = "todo" | "doing" | "done";
-type Category = "Food" | "Clothing" | "Hygiene" | "Outreach" | "Office";
-type SignupState = "confirmed" | "signed" | "needs";
-
-interface Person {
-  id: string;
-  name: string;
-  tint: string;
-}
+type Kind = "outreach" | "packing" | "shelter" | "meeting" | "deadline";
 
 interface CalEvent {
   id: string;
   d: number; // days from today
+  days?: number; // how many days it runs (default 1)
   from: string;
   to: string;
   title: string;
   kind: Kind;
   place: string;
+  address?: string;
   filled: number;
   needed: number;
+  bring: string[];
 }
 
 interface Task {
   id: string;
   title: string;
-  cat: Category;
-  urgent: boolean;
-  status: Status;
   due: number;
-  who: string[];
+  who: string;
+  done: boolean;
 }
 
 interface Signup {
   id: string;
   name: string;
-  tint: string;
   eventId: string;
-  state: SignupState;
+  ago: string;
+}
+
+interface Pledge {
+  id: string;
+  what: string;
+  qty: number;
+  dropped: boolean;
+}
+
+interface Supply {
+  id: string;
+  item: string;
+  have: number;
+  goal: number;
+}
+
+interface Donation {
+  id: string;
+  when: string;
+  from: string;
+  what: string;
+  qty: number;
 }
 
 interface Notice {
@@ -122,123 +132,300 @@ export interface MuchHopeDashboardProps {
   /** Name of the signed-in person, shown in the greeting. */
   userName?: string;
   userEmail?: string;
-  /** "admin" sees the management tools; "volunteer" sees their own shifts. */
+  /** "admin" (staff) sees the planning tools; "volunteer" sees their own shifts. */
   role?: DashboardRole;
   /** Called by the Sign Out buttons. */
   onSignOut?: () => void;
-  /** Shows the "sample numbers" note. Turn off once real data is wired in. */
+  /** Shows the "sample information" line. Turn off once real data is wired in. */
   sampleData?: boolean;
   className?: string;
 }
 
 /* ------------------------------------------------------------------- data */
 
-const ME = "me";
+const LOS_ALTOS = { place: "Los Altos, 625 Magdalena Ave", address: "625 Magdalena Ave, Los Altos, CA 94024" };
+const ST_JAMES = { place: "St. James Park, San Jose", address: "St. James Park, San Jose, CA" };
+const SHELTER = { place: "Family shelter, San Jose" };
 
-const PEOPLE: Person[] = [
-  { id: ME, name: "You", tint: "#ffe9ac" },
-  { id: "ml", name: "Maria Lopez", tint: "#e6dcf5" },
-  { id: "jn", name: "James Nguyen", tint: "#fde2c4" },
-  { id: "lp", name: "Linda Park", tint: "#d6ecd9" },
-  { id: "dc", name: "David Chen", tint: "#d7e3f7" },
-  { id: "gk", name: "Grace Kim", tint: "#f8d7dc" },
-  { id: "so", name: "Samuel Ortiz", tint: "#f5e6c8" },
-  { id: "rp", name: "Ruth Patel", tint: "#dcd3ef" },
+/** Sample volunteers. Fictional, and shown as first name and last initial. */
+const NAMES = [
+  "Karen T.",
+  "Miguel R.",
+  "Grace L.",
+  "David K.",
+  "Priya S.",
+  "Tom H.",
+  "Esther W.",
+  "Daniel P.",
+  "Mary A.",
+  "Joseph N.",
+  "Ruth C.",
+  "Ben O.",
+  "Linda F.",
+  "Sam Y.",
+  "Anna B.",
+  "Luis G.",
 ];
 
-const SEED_EVENTS: CalEvent[] = [
-  { id: "e1", d: 0, from: "10:00", to: "10:45", title: "Volunteer team check-in", kind: "meeting", place: "Phone call", filled: 6, needed: 6 },
-  { id: "e2", d: 1, from: "16:00", to: "18:00", title: "Hygiene kit packing night", kind: "packing", place: "Community Center, Room B", filled: 9, needed: 12 },
-  { id: "e3", d: 3, from: "09:00", to: "12:00", title: "Saturday Food Outreach", kind: "outreach", place: "St. James Park, San Jose", filled: 18, needed: 24 },
-  { id: "e4", d: 6, from: "18:00", to: "19:00", title: "New volunteer orientation", kind: "training", place: "Community Center, Room A", filled: 7, needed: 15 },
-  { id: "e5", d: 10, from: "09:00", to: "12:00", title: "Winter clothing drive", kind: "outreach", place: "Guadalupe River Park", filled: 11, needed: 20 },
-  { id: "e6", d: 12, from: "17:00", to: "17:30", title: "Donation drop-off deadline", kind: "deadline", place: "Much Hope storage unit", filled: 0, needed: 0 },
-  { id: "e7", d: 17, from: "09:00", to: "12:00", title: "Saturday Food Outreach", kind: "outreach", place: "St. James Park, San Jose", filled: 6, needed: 24 },
-  { id: "e8", d: 24, from: "11:00", to: "14:00", title: "Holiday meal service", kind: "outreach", place: "St. James Park, San Jose", filled: 4, needed: 30 },
-  { id: "e9", d: -4, from: "09:00", to: "12:00", title: "Saturday Food Outreach", kind: "outreach", place: "St. James Park, San Jose", filled: 22, needed: 24 },
-  { id: "e10", d: -6, from: "16:00", to: "18:00", title: "Hygiene kit packing night", kind: "packing", place: "Community Center, Room B", filled: 12, needed: 12 },
-];
+/** Days from `today` until the next given weekday (0 = Sunday). 0 when today is that day. */
+const untilDow = (today: Date, dow: number) => (dow - today.getDay() + 7) % 7;
 
-const SEED_TASKS: Task[] = [
-  { id: "t1", title: "Confirm the park permit with the city", cat: "Outreach", urgent: true, status: "todo", due: 1, who: [ME] },
-  { id: "t2", title: "Buy 200 bottles of water for Saturday", cat: "Food", urgent: true, status: "todo", due: 2, who: ["jn"] },
-  { id: "t3", title: "Call new volunteers to welcome them", cat: "Office", urgent: false, status: "todo", due: 5, who: [ME, "rp"] },
-  { id: "t4", title: "Post outreach photos to the website", cat: "Office", urgent: false, status: "todo", due: 7, who: ["dc"] },
-  { id: "t5", title: "Pack 150 hygiene kits", cat: "Hygiene", urgent: true, status: "doing", due: 1, who: ["lp", "gk"] },
-  { id: "t6", title: "Sort donated winter jackets by size", cat: "Clothing", urgent: false, status: "doing", due: 4, who: ["so", ME] },
-  { id: "t7", title: "Pick up bread donation from the bakery", cat: "Food", urgent: false, status: "done", due: -1, who: ["ml"] },
-  { id: "t8", title: "Print sign-in sheets", cat: "Office", urgent: false, status: "done", due: -2, who: [ME] },
-];
+/**
+ * The season's big event. In late fall it is the Christmas Outreach on
+ * December 18 to 20, as announced on Facebook; the rest of the year it is a
+ * winter-style warmth outreach two Saturdays out.
+ */
+function bigEvent(today: Date) {
+  const xmas = new Date(today.getFullYear(), 11, 18, 12);
+  const dx = daysBetween(today, xmas);
+  if (dx >= 0 && dx <= 60) return { title: "Christmas Outreach", short: "Christmas", d: dx, days: 3 };
+  return { title: "Warmth Outreach", short: "Warmth", d: untilDow(today, 6) + 14, days: 1 };
+}
+
+function buildEvents(today: Date): CalEvent[] {
+  const sat = untilDow(today, 6);
+  const big = bigEvent(today);
+  // The Sunday before the big event, at least three days ahead of it.
+  let pack = big.d - 3;
+  pack -= dayOffset(today, pack).getDay();
+  const meal = (id: string, d: number, filled: number): CalEvent => ({
+    id,
+    d,
+    from: "09:00",
+    to: "12:00",
+    title: "Hot Meal at St. James Park",
+    kind: "outreach",
+    ...ST_JAMES,
+    filled,
+    needed: 16,
+    bring: ["Closed-toe shoes", "A water bottle", "A warm layer for the morning"],
+  });
+  const list: CalEvent[] = [
+    {
+      id: "kits",
+      d: untilDow(today, 4),
+      from: "18:30",
+      to: "20:30",
+      title: "Hygiene Kit Packing",
+      kind: "packing",
+      ...LOS_ALTOS,
+      filled: 9,
+      needed: 12,
+      bring: ["Nothing. All the supplies are there."],
+    },
+    {
+      id: "lunch",
+      d: untilDow(today, 5),
+      from: "18:30",
+      to: "20:00",
+      title: "Sandwich and Lunch Bag Prep",
+      kind: "packing",
+      ...LOS_ALTOS,
+      filled: 6,
+      needed: 10,
+      bring: ["An apron, if you have one"],
+    },
+    meal("meal1", sat, 11),
+    {
+      id: "dinner",
+      d: untilDow(today, 2) + 7,
+      from: "17:00",
+      to: "19:30",
+      title: "Shelter Dinner",
+      kind: "shelter",
+      ...SHELTER,
+      filled: 5,
+      needed: 8,
+      bring: ["Closed-toe shoes", "Long hair tied back"],
+    },
+    {
+      id: "call",
+      d: untilDow(today, 3) + 7,
+      from: "19:00",
+      to: "19:45",
+      title: `${big.short} Planning Call`,
+      kind: "meeting",
+      place: "Zoom (the link comes by email)",
+      filled: 0,
+      needed: 0,
+      bring: [],
+    },
+    meal("meal2", sat + 7, 4),
+    {
+      id: "dropoff",
+      d: pack - 1,
+      from: "17:00",
+      to: "17:00",
+      title: "Last Day to Drop Off Supplies",
+      kind: "deadline",
+      ...LOS_ALTOS,
+      filled: 0,
+      needed: 0,
+      bring: [],
+    },
+    {
+      id: "bags",
+      d: pack,
+      from: "14:00",
+      to: "17:00",
+      title: `${big.short} Gift Bag Packing`,
+      kind: "packing",
+      ...LOS_ALTOS,
+      filled: 8,
+      needed: 20,
+      bring: ["Scissors and tape, if you have them"],
+    },
+    {
+      id: "big",
+      d: big.d,
+      days: big.days,
+      from: "16:00",
+      to: "19:00",
+      title: big.title,
+      kind: "outreach",
+      ...SHELTER,
+      filled: 22,
+      needed: 40,
+      bring: ["Closed-toe shoes", "A warm coat", "A Santa hat, if you like"],
+    },
+    meal("past1", sat - 7, 15),
+    {
+      id: "past2",
+      d: big.d - 28,
+      from: "11:00",
+      to: "14:00",
+      title: "Thanksgiving Outreach",
+      kind: "outreach",
+      place: "Casitas Shelter",
+      filled: 24,
+      needed: 24,
+      bring: [],
+    },
+  ];
+  return list.sort((a, b) => a.d - b.d || a.from.localeCompare(b.from));
+}
+
+/** The volunteer's own shifts at the start. */
+const MY_SHIFTS = ["kits", "meal1", "big"];
+
+function buildTasks(today: Date): Task[] {
+  const sat = untilDow(today, 6);
+  const big = bigEvent(today);
+  return [
+    { id: "t1", title: `Post the ${big.title} sign-up on Instagram and Facebook`, due: 1, who: "You", done: false },
+    { id: "t2", title: "Confirm the dinner headcount with the shelter", due: 2, who: "You", done: false },
+    {
+      id: "t3",
+      title: "Buy rice, chili and bread for 120 people",
+      due: Math.max(0, sat - 1),
+      who: "Miguel R.",
+      done: false,
+    },
+    {
+      id: "t4",
+      title: "Print volunteer sign-in sheets for Saturday",
+      due: Math.max(0, sat - 1),
+      who: "You",
+      done: false,
+    },
+    { id: "t5", title: "Get the children's gift wish list from the shelter", due: 3, who: "Priya S.", done: false },
+    { id: "t6", title: "Pick up hand-knit scarves from the knitting group", due: 6, who: "Esther W.", done: false },
+    { id: "t7", title: "Buy 200 gift bags and tissue paper", due: 8, who: "Grace L.", done: false },
+    { id: "t8", title: "Send thank-you notes to Thanksgiving donors", due: -4, who: "You", done: true },
+    { id: "t9", title: "Return the folding tables to the church", due: -8, who: "Tom H.", done: true },
+  ];
+}
 
 const SEED_SIGNUPS: Signup[] = [
-  { id: "s1", name: "Maria Lopez", tint: "#e6dcf5", eventId: "e3", state: "confirmed" },
-  { id: "s2", name: "James Nguyen", tint: "#fde2c4", eventId: "e3", state: "confirmed" },
-  { id: "s3", name: "Linda Park", tint: "#d6ecd9", eventId: "e2", state: "signed" },
-  { id: "s4", name: "Samuel Ortiz", tint: "#f5e6c8", eventId: "e4", state: "signed" },
-  { id: "s5", name: "Ruth Patel", tint: "#dcd3ef", eventId: "", state: "needs" },
+  { id: "s1", name: "Karen T.", eventId: "meal1", ago: "20 minutes ago" },
+  { id: "s2", name: "Luis G.", eventId: "big", ago: "1 hour ago" },
+  { id: "s3", name: "Anna B.", eventId: "bags", ago: "3 hours ago" },
+  { id: "s4", name: "Ben O.", eventId: "kits", ago: "Yesterday" },
+  { id: "s5", name: "Ruth C.", eventId: "dinner", ago: "Yesterday" },
 ];
 
-const NOTICES: Notice[] = [
-  { id: "n1", text: "Maria Lopez signed up for Saturday Food Outreach.", ago: "5 minutes ago", unread: true, view: "calendar" },
-  { id: "n2", text: "Linda Park started “Pack 150 hygiene kits.”", ago: "1 hour ago", unread: true, view: "todo" },
-  { id: "n3", text: "The holiday meal service still needs 26 volunteers.", ago: "Yesterday", unread: false, view: "calendar" },
+const SEED_SUPPLIES: Supply[] = [
+  { id: "socks", item: "Pairs of socks", have: 310, goal: 400 },
+  { id: "bags", item: "Gift bags", have: 140, goal: 200 },
+  { id: "scarves", item: "Hand-knit scarves", have: 62, goal: 150 },
+  { id: "blankets", item: "Blankets", have: 48, goal: 100 },
+  { id: "gifts", item: "Children's gifts", have: 35, goal: 60 },
 ];
 
-const WEEK = [
-  { day: "Mon", full: "Monday", n: 4 },
-  { day: "Tue", full: "Tuesday", n: 9 },
-  { day: "Wed", full: "Wednesday", n: 6 },
-  { day: "Thu", full: "Thursday", n: 12 },
-  { day: "Fri", full: "Friday", n: 7 },
-  { day: "Sat", full: "Saturday", n: 22 },
-  { day: "Sun", full: "Sunday", n: 3 },
+const SEED_DONATIONS: Donation[] = [
+  { id: "d1", when: "Today", from: "Knitting group", what: "Hand-knit scarves", qty: 24 },
+  { id: "d2", when: "Yesterday", from: "Grace L.", what: "Pairs of socks", qty: 40 },
+  { id: "d3", when: "Yesterday", from: "Church small group", what: "Blankets", qty: 30 },
+  { id: "d4", when: "2 days ago", from: "Esther W.", what: "Children's gifts", qty: 6 },
 ];
+
+const NOTICES: Record<DashboardRole, Notice[]> = {
+  admin: [
+    {
+      id: "n1",
+      text: "Karen T. signed up for Hot Meal at St. James Park.",
+      ago: "20 minutes ago",
+      unread: true,
+      view: "home",
+    },
+    { id: "n2", text: "The knitting group dropped off 24 scarves.", ago: "2 hours ago", unread: true, view: "home" },
+    { id: "n3", text: "Hygiene Kit Packing has 3 spots left.", ago: "Yesterday", unread: false, view: "calendar" },
+  ],
+  volunteer: [
+    {
+      id: "n1",
+      text: "Reminder: Hygiene Kit Packing is coming up this week.",
+      ago: "1 hour ago",
+      unread: true,
+      view: "home",
+    },
+    { id: "n2", text: "Thank you! Your 10 scarves were checked in.", ago: "Yesterday", unread: true, view: "home" },
+    { id: "n3", text: "A new event was added: Gift Bag Packing.", ago: "2 days ago", unread: false, view: "calendar" },
+  ],
+};
 
 const KINDS: Record<Kind, string> = {
   outreach: "Outreach",
   packing: "Packing",
-  training: "Training",
+  shelter: "Shelter Dinner",
   meeting: "Meeting",
   deadline: "Deadline",
 };
 
-const STATUSES: { id: Status; label: string; empty: string }[] = [
-  { id: "todo", label: "To Do", empty: "Nothing waiting. Nice work." },
-  { id: "doing", label: "In Progress", empty: "Nothing in progress right now." },
-  { id: "done", label: "Done", empty: "Finished jobs will show up here." },
-];
-
-const CATEGORIES: Category[] = ["Food", "Clothing", "Hygiene", "Outreach", "Office"];
-const TINTS = ["#e6dcf5", "#fde2c4", "#d6ecd9", "#d7e3f7", "#f8d7dc", "#f5e6c8"];
 const SIZE_KEY = "muchhope-dashboard-text-size";
 
 /* ----------------------------------------------------------------- helpers */
 
 const E_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const noon = () => {
+function noon() {
   const d = new Date();
   d.setHours(12, 0, 0, 0);
   return d;
-};
-const dayOffset = (base: Date, n: number) => {
+}
+function dayOffset(base: Date, n: number) {
   const d = new Date(base);
   d.setDate(d.getDate() + n);
   return d;
-};
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function daysBetween(a: Date, b: Date) {
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseIso = (k: string) => new Date(`${k}T12:00:00`);
-const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86400000);
 const fmtMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
 const fmtDow = new Intl.DateTimeFormat("en-US", { weekday: "long" });
 const fmtDowShort = new Intl.DateTimeFormat("en-US", { weekday: "short" });
 const fmtDayLong = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
+const fmtDayShort = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const fmtFull = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const fmtMon = new Intl.DateTimeFormat("en-US", { month: "short" });
 const fmtToday = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
 
 const initials = (name: string) =>
   name
+    .replace(/\./g, "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -250,53 +437,69 @@ const time12 = (t: string) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 
-const whenLabel = (d: number, date: Date) => (d === 0 ? "Today" : d === 1 ? "Tomorrow" : fmtDow.format(date));
+const timeText = (e: CalEvent) =>
+  e.kind === "deadline" ? `By ${time12(e.from)}` : `${time12(e.from)} to ${time12(e.to)}`;
+
+/** "Today", "Tomorrow", "Thursday" (this week) or "Thursday, December 10". */
+function whenLabel(d: number, date: Date) {
+  if (d === 0) return "Today";
+  if (d === 1) return "Tomorrow";
+  if (d > 1 && d < 7) return fmtDow.format(date);
+  return `${fmtDow.format(date)}, ${fmtDayLong.format(date)}`;
+}
+
+/** "today", "tomorrow", "Thursday" (this week) or "Dec 18". */
+function shortWhen(d: number, date: Date) {
+  if (d === 0) return "today";
+  if (d === 1) return "tomorrow";
+  return d < 7 ? fmtDow.format(date) : fmtDayShort.format(date);
+}
+
+/** Full date line, including multi-day events ("Friday, December 18 to Sunday, December 20"). */
+function dateLine(e: CalEvent, today: Date) {
+  const a = dayOffset(today, e.d);
+  const label = e.d === 0 ? "Today" : e.d === 1 ? "Tomorrow" : fmtDow.format(a);
+  if ((e.days ?? 1) > 1) {
+    const b = dayOffset(today, e.d + (e.days ?? 1) - 1);
+    return `${fmtDow.format(a)}, ${fmtDayLong.format(a)} to ${fmtDow.format(b)}, ${fmtDayLong.format(b)}`;
+  }
+  return `${label}, ${fmtDayLong.format(a)}`;
+}
 
 function dueLabel(t: Task) {
-  if (t.status === "done") return { text: "Finished", late: false };
+  if (t.done) return { text: "Done", late: false };
   if (t.due < 0) return { text: `${-t.due} ${-t.due === 1 ? "day" : "days"} late`, late: true };
   if (t.due === 0) return { text: "Due today", late: true };
   if (t.due === 1) return { text: "Due tomorrow", late: false };
   return { text: `Due in ${t.due} days`, late: false };
 }
 
-function greeting(d: Date) {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
 }
+
+const mapsUrl = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 /* ------------------------------------------------------------------ styles */
 
 const STYLE = `
 .mh-root{
   --s:1;
-  --mh-purple:#402479; --mh-purple-deep:#2d1a4e; --mh-purple-soft:#efe9f8; --mh-purple-line:#cbbde4;
-  --mh-gold:#e3af64; --mh-cream:#ffe9ac; --mh-cream-soft:#fff7e0;
-  --background:#f4f1f6; --muted:#f8f6f7; --card:#ffffff; --foreground:#212121; --muted-foreground:#4a4552; --border:#ddd5e4;
-  --mh-accent:#402479; --mh-on-accent:#ffffff; --mh-accent-soft:#efe9f8;
-  --mh-green:#1d6b3a; --mh-green-bg:#e2f2e7; --mh-red:#a3242a; --mh-red-bg:#fbe8e8; --mh-amber:#7a4a06; --mh-amber-bg:#fff1d4;
-  --mh-shadow:0 1px 2px rgb(45 26 78/.06),0 8px 24px -12px rgb(45 26 78/.16);
-  --mh-pop:0 0 0 1px var(--border),0 28px 64px -20px rgb(45 26 78/.4);
+  --mh-purple:#402479; --mh-purple-deep:#24134a; --mh-band:#2b1858; --mh-purple-soft:#eeeaf7; --mh-purple-line:#dbd2ee;
+  --mh-gold:#e3af64; --mh-gold-text:#8f6520; --mh-cream:#ffe9ac;
+  --background:#faf7f0; --side:#fdfbf6; --muted:#f4efe4; --card:#ffffff; --foreground:#1f1a2b; --heading:#24134a; --muted-foreground:#4a4552; --border:#e6dfd0;
+  --mh-accent:#402479; --mh-on-accent:#ffffff; --mh-accent-soft:#eeeaf7;
+  --mh-green:#1d6b3a; --mh-green-bg:#e2f2e7; --mh-red:#a3242a; --mh-red-bg:#fbe8e8; --mh-amber:#6b4d1c; --mh-amber-bg:#f8eeda;
+  --mh-shadow:0 1px 2px rgb(36 19 74/.04),0 6px 20px -14px rgb(36 19 74/.18);
+  --mh-pop:0 0 0 1px var(--border),0 28px 64px -20px rgb(36 19 74/.4);
   --mh-focus:#402479;
-  --mh-side:#402479; --mh-side-deep:#2d1a4e;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-family:var(--font-text),ui-sans-serif,system-ui,sans-serif;
   font-size:calc(18px*var(--s));line-height:1.5;color:var(--foreground);background:var(--background);
   -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color-scheme:light;
 }
 .mh-root[data-size="2"]{--s:1.2}
 .mh-root[data-size="3"]{--s:1.4}
-@media (prefers-color-scheme:dark){
-  .mh-root{
-    --mh-purple-soft:#2c2340; --mh-purple-line:#4a3d66; --mh-cream-soft:#2e2718;
-    --background:#121016; --muted:#19161e; --card:#211c29; --foreground:#f3f0f6; --muted-foreground:#cbc4d4; --border:#3a3346;
-    --mh-accent:#6b4bc4; --mh-on-accent:#ffffff; --mh-accent-soft:#2c2340;
-    --mh-green:#8fd6a6; --mh-green-bg:rgb(143 214 166/.14); --mh-red:#f4a3a6; --mh-red-bg:rgb(244 163 166/.14); --mh-amber:#f1c27a; --mh-amber-bg:rgb(241 194 122/.14);
-    --mh-shadow:0 1px 2px rgb(0 0 0/.4),0 12px 28px -16px rgb(0 0 0/.8);
-    --mh-pop:0 0 0 1px var(--border),0 28px 64px -20px rgb(0 0 0/.85);
-    --mh-focus:#e3af64; --mh-side:#2a1a4a; --mh-side-deep:#1d1233;
-    color-scheme:dark;
-  }
-}
 .mh-root *,.mh-root *::before,.mh-root *::after{box-sizing:border-box}
 @layer base{
   .mh-root :is(h1,h2,h3,p,ul,ol){margin:0}
@@ -306,34 +509,37 @@ const STYLE = `
   .mh-root img{display:block}
 }
 .mh-root :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--mh-focus);outline-offset:3px}
-.mh-root .mh-side :is(button,a):focus-visible,.mh-root .mh-on-purple :is(button,a):focus-visible{outline-color:#e3af64}
+.mh-root .mh-on-purple :is(button,a):focus-visible{outline-color:#e3af64}
 
-.t-display{font-size:calc(34px*var(--s));line-height:1.15;font-weight:700;letter-spacing:-.022em}
-.t-title{font-size:calc(26px*var(--s));line-height:1.2;font-weight:700;letter-spacing:-.018em}
-.t-head{font-size:calc(21px*var(--s));line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.t-display,.t-title,.t-head{font-family:var(--font-heading),Georgia,serif;color:var(--heading);font-weight:600}
+.t-display{font-size:calc(36px*var(--s));line-height:1.15;letter-spacing:-.01em}
+.t-title{font-size:calc(28px*var(--s));line-height:1.2;letter-spacing:-.01em}
+.t-head{font-size:calc(23px*var(--s));line-height:1.25}
+.mh-on-purple :is(.t-title,.t-head){color:#fff}
 .t-body{font-size:calc(18px*var(--s));line-height:1.5}
-.t-label{font-size:calc(17px*var(--s));line-height:1.35;font-weight:600}
+.t-label{font-size:calc(18px*var(--s));line-height:1.35;font-weight:600}
 .t-small{font-size:calc(16px*var(--s));line-height:1.45}
-.t-stat{font-size:calc(46px*var(--s));line-height:1;font-weight:700;letter-spacing:-.03em}
+.t-stat{font-size:calc(44px*var(--s));line-height:1;font-weight:600;letter-spacing:-.02em;color:var(--heading)}
 .t-sec{color:var(--muted-foreground)}
 
-.mh-card{background:var(--card);border-radius:22px;box-shadow:var(--mh-shadow);padding:22px}
+.mh-card{background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--border),var(--mh-shadow);padding:22px}
 @media (min-width:640px){.mh-card{padding:26px}}
 
-.mh-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:999px;font-weight:600;font-size:calc(17px*var(--s));line-height:1.25;text-align:center;transition:background-color .15s,box-shadow .15s,transform .1s}
+.mh-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:999px;font-weight:500;font-size:calc(17px*var(--s));line-height:1.25;text-align:center;transition:background-color .15s,box-shadow .15s,transform .1s}
 .mh-btn:active{transform:scale(.98)}
-.mh-btn svg{flex:none;width:calc(22px*var(--s));height:calc(22px*var(--s))}
+.mh-btn svg{flex:none;width:calc(21px*var(--s));height:calc(21px*var(--s))}
 .mh-btn-primary{background:var(--mh-accent);color:var(--mh-on-accent)}
 .mh-btn-primary:hover{background:var(--mh-purple-deep)}
-.mh-btn-secondary{background:var(--card);color:var(--foreground);box-shadow:inset 0 0 0 2px var(--mh-purple-line)}
+.mh-btn-secondary{background:var(--card);color:var(--heading);box-shadow:inset 0 0 0 2px var(--mh-purple-line)}
 .mh-btn-secondary:hover{background:var(--mh-accent-soft)}
-.mh-btn-gold{background:var(--mh-gold);color:#212121}
+.mh-btn-gold{background:var(--mh-gold);color:#1f1a2b}
 .mh-btn-gold:hover{background:#efc283}
-.mh-btn-quiet{background:var(--mh-accent-soft);color:var(--foreground)}
+.mh-btn-quiet{background:var(--mh-accent-soft);color:var(--heading)}
 .mh-btn-quiet:hover{box-shadow:inset 0 0 0 2px var(--mh-purple-line)}
-@media (prefers-color-scheme:dark){.mh-btn-primary:hover{background:#7a5bd2}}
+.mh-btn-ghost{color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
+.mh-btn-ghost:hover{background:rgb(255 255 255/.12)}
 
-.mh-input{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--border);background:var(--muted);color:var(--foreground);padding:12px 16px;font:inherit;font-size:calc(18px*var(--s))}
+.mh-input{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--border);background:var(--side);color:var(--foreground);padding:12px 16px;font:inherit;font-size:calc(18px*var(--s))}
 .mh-input:focus-visible{border-color:var(--mh-focus);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--mh-focus) 25%,transparent)}
 .mh-input[aria-invalid=true]{border-color:var(--mh-red)}
 
@@ -341,27 +547,23 @@ const STYLE = `
 .mh-pill svg{width:calc(18px*var(--s));height:calc(18px*var(--s));flex:none}
 .mh-ok{color:var(--mh-green);background:var(--mh-green-bg)}
 .mh-warn{color:var(--mh-amber);background:var(--mh-amber-bg)}
-.mh-bad{color:var(--mh-red);background:var(--mh-red-bg)}
-.mh-info{color:var(--foreground);background:var(--mh-accent-soft)}
+.mh-info{color:var(--heading);background:var(--mh-accent-soft)}
 
-.mh-k-outreach{--c:#402479}.mh-k-packing{--c:#8a5a12}.mh-k-training{--c:#1d6b3a}.mh-k-meeting{--c:#1f4fa8}.mh-k-deadline{--c:#a3242a}
-@media (prefers-color-scheme:dark){.mh-k-outreach{--c:#c3adf2}.mh-k-packing{--c:#f1c27a}.mh-k-training{--c:#8fd6a6}.mh-k-meeting{--c:#9db8f5}.mh-k-deadline{--c:#f4a3a6}}
-.mh-evt{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.mh-bar{box-shadow:inset 6px 0 0 var(--c)}
+.mh-k-outreach{--c:#402479}.mh-k-packing{--c:#8a5a12}.mh-k-shelter{--c:#1d6b3a}.mh-k-meeting{--c:#1f4fa8}.mh-k-deadline{--c:#a3242a}
 
-.mh-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"nx" "s1" "s2" "s3" "s4" "pp" "ev" "wk" "gg" "dn"}
-@media (min-width:520px){.mh-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"nx nx" "s1 s2" "s3 s4" "pp pp" "ev ev" "wk wk" "gg dn"}}
-@media (min-width:900px){.mh-grid{gap:20px;grid-template-areas:"s1 s2" "s3 s4" "nx nx" "pp ev" "wk wk" "gg dn"}}
-@media (min-width:1280px){
-  .mh-root:not([data-size="3"]) .mh-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:
-    "s1 s1 s1 s2 s2 s2 s3 s3 s3 s4 s4 s4"
-    "nx nx nx nx nx nx nx wk wk wk wk wk"
-    "pp pp pp pp pp pp ev ev ev ev ev ev"
-    "gg gg gg gg gg dn dn dn dn dn dn dn"}
+.mh-meter{height:10px;border-radius:999px;background:var(--mh-accent-soft);overflow:hidden}
+.mh-meter>span{display:block;height:100%;border-radius:999px;background:var(--mh-accent);transform-origin:left}
+
+.mh-stats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.mh-stats{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mh-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:1180px){
+  .mh-root:not([data-size="3"]) .mh-grid{gap:20px;grid-template-columns:repeat(12,minmax(0,1fr))}
+  .mh-root:not([data-size="3"]) .mh-grid>.c7{grid-column:span 7}
+  .mh-root:not([data-size="3"]) .mh-grid>.c5{grid-column:span 5}
+  .mh-root:not([data-size="3"]) .mh-grid>.c6{grid-column:span 6}
+  .mh-root:not([data-size="3"]) .mh-grid>.c12{grid-column:span 12}
 }
-.mh-board{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:1024px){.mh-board{gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mh-cal{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:1180px){.mh-root:not([data-size="3"]) .mh-cal{gap:20px;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);align-items:start}}
 .mh-set{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start;max-width:1040px}
@@ -369,7 +571,7 @@ const STYLE = `
 
 .mh-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted-foreground) 45%,transparent) transparent}
 @media (prefers-reduced-motion:reduce){.mh-root *,.mh-root *::before,.mh-root *::after{transition-duration:.01ms!important;animation:none!important}}
-@media (prefers-contrast:more){.mh-root{--border:#6d6577;--muted-foreground:#2f2a36}.mh-card{box-shadow:0 0 0 2px var(--border)}}
+@media (prefers-contrast:more){.mh-root{--border:#6d6577;--muted-foreground:#2f2a36}}
 `;
 
 /* ---------------------------------------------------------------- variants */
@@ -386,42 +588,63 @@ const cardV: Variants = {
 
 /* ------------------------------------------------------------------ atoms */
 
-function Avatar({ name, tint, size = 48 }: { name: string; tint: string; size?: number }) {
+function Avatar({ name, size = 48 }: { name: string; size?: number }) {
   return (
     <span
       aria-hidden="true"
-      className="grid flex-none place-items-center rounded-full font-semibold text-[#2d1a4e]"
-      style={{ width: `calc(${size}px * var(--s))`, height: `calc(${size}px * var(--s))`, background: tint, fontSize: `calc(${Math.round(size * 0.36)}px * var(--s))` }}
+      className="grid flex-none place-items-center rounded-full bg-[var(--mh-accent-soft)] font-semibold text-[var(--heading)]"
+      style={{
+        width: `calc(${size}px * var(--s))`,
+        height: `calc(${size}px * var(--s))`,
+        fontSize: `calc(${Math.round(size * 0.36)}px * var(--s))`,
+      }}
     >
       {initials(name)}
     </span>
   );
 }
 
-function Card({ children, className = "", area, label, labelledBy }: { children: ReactNode; className?: string; area?: string; label?: string; labelledBy?: string }) {
+function Card({
+  children,
+  className = "",
+  id,
+  label,
+  labelledBy,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  label?: string;
+  labelledBy?: string;
+}) {
   return (
     <motion.section
       variants={cardV}
+      id={id}
       aria-label={label}
       aria-labelledby={labelledBy}
-      style={area ? { gridArea: area } : undefined}
-      className={`mh-card relative min-w-0 ${className}`}
+      className={`mh-card relative min-w-0 scroll-mt-6 ${className}`}
     >
       {children}
     </motion.section>
   );
 }
 
-function Highlight({ text, q }: { text: string; q: string }) {
-  if (!q) return <>{text}</>;
-  const i = text.toLowerCase().indexOf(q);
-  if (i < 0) return <>{text}</>;
+function Meter({ value, max, label }: { value: number; max: number; label?: string }) {
+  const pct = max ? Math.min(1, value / max) : 0;
   return (
-    <>
-      {text.slice(0, i)}
-      <mark className="rounded-[4px] bg-[var(--mh-cream)] px-0.5 text-[#212121]">{text.slice(i, i + q.length)}</mark>
-      {text.slice(i + q.length)}
-    </>
+    <div
+      className="mh-meter"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <motion.span
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: pct }}
+        transition={{ duration: 0.7, ease: E_OUT, delay: 0.15 }}
+      />
+    </div>
   );
 }
 
@@ -434,73 +657,136 @@ function ViewHead({ title, sub, id, children }: { title: string; sub: string; id
         </h1>
         <p className="t-body t-sec mt-2">{sub}</p>
       </div>
-      {children ? <div className="flex w-full flex-wrap gap-3 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{children}</div> : null}
+      {children ? (
+        <div className="flex w-full flex-wrap gap-3 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{children}</div>
+      ) : null}
     </motion.div>
   );
 }
 
 function SampleNote() {
   return (
-    <motion.p variants={cardV} className="t-small mb-6 flex items-start gap-3 rounded-2xl bg-[var(--mh-cream-soft)] px-4 py-3 text-[var(--foreground)] shadow-[inset_0_0_0_1.5px_var(--mh-gold)]">
-      <Info className="mt-0.5 h-[1.2em] w-[1.2em] flex-none" aria-hidden="true" />
-      <span>These are sample numbers for now. They will show Much Hope&rsquo;s real events and volunteers once the dashboard is connected to the database.</span>
-    </motion.p>
+    <p className="t-small t-sec mt-10 text-center">
+      Sample information for this preview. Real events and sign-ups will show here once the dashboard is connected.
+    </p>
+  );
+}
+
+/** Small white calendar chip, as on the public site. */
+function DateChip({ date, big = false }: { date: Date; big?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid flex-none place-items-center rounded-[14px] bg-white text-center leading-none text-[var(--heading)] shadow-[0_0_0_1px_var(--border)] ${big ? "w-[calc(88px*var(--s))] py-3" : "w-[calc(64px*var(--s))] py-2"}`}
+    >
+      <span className="t-small font-semibold uppercase tracking-[0.06em] text-[var(--mh-gold-text)]">
+        {fmtMon.format(date)}
+      </span>
+      <span
+        className={`font-semibold ${big ? "mt-1 text-[calc(38px*var(--s))]" : "mt-0.5 text-[calc(26px*var(--s))]"}`}
+      >
+        {date.getDate()}
+      </span>
+      {big ? <span className="t-small mt-1 font-medium">{fmtDowShort.format(date)}</span> : null}
+    </span>
   );
 }
 
 /* ----------------------------------------------------------- home view */
 
-function StatCard({ area, title, value, note, tone = "plain" }: { area: string; title: string; value: string; note: string; tone?: "plain" | "attention" }) {
+function StatCard({
+  title,
+  value,
+  note,
+  tone = "plain",
+  onClick,
+}: {
+  title: string;
+  value: string;
+  note: string;
+  tone?: "plain" | "attention";
+  onClick?: () => void;
+}) {
+  const body = (
+    <>
+      <span className="min-w-0">
+        <span className="t-label block">{title}</span>
+        <span className={`t-small mt-1 block ${tone === "attention" ? "text-[#4a3a17]" : "t-sec"}`}>{note}</span>
+      </span>
+      <span className="flex items-center gap-2 sm:mt-auto sm:pt-5">
+        <span className="t-stat">{value}</span>
+        {onClick ? (
+          <ChevronRight className="h-6 w-6 flex-none text-[var(--muted-foreground)] sm:hidden" aria-hidden="true" />
+        ) : null}
+      </span>
+    </>
+  );
+  const cls = `mh-card flex min-h-[96px] w-full items-center justify-between gap-4 text-left sm:min-h-[180px] sm:flex-col sm:items-start sm:justify-start ${
+    tone === "attention" ? "!bg-[var(--mh-cream)] !shadow-none" : ""
+  }`;
   return (
-    <Card area={area} className={`flex min-h-[170px] flex-col ${tone === "attention" ? "!bg-[var(--mh-cream)] !text-[#212121]" : ""}`}>
-      <h2 className="t-label">{title}</h2>
-      <p className="t-stat mt-auto pt-4">{value}</p>
-      <p className={`t-small mt-2 ${tone === "attention" ? "text-[#3d3420]" : "t-sec"}`}>{note}</p>
-    </Card>
+    <motion.div variants={cardV} className="min-w-0">
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className={`${cls} transition-shadow hover:shadow-[0_0_0_2px_var(--mh-purple-line)]`}
+        >
+          {body}
+        </button>
+      ) : (
+        <div className={cls}>{body}</div>
+      )}
+    </motion.div>
   );
 }
 
-function NextEventCard({ ev, today, role, onOpen }: { ev: CalEvent | undefined; today: Date; role: DashboardRole; onOpen: (k: string) => void }) {
+function NextEventCard({
+  ev,
+  today,
+  role,
+  onOpen,
+  onCancel,
+}: {
+  ev: CalEvent | undefined;
+  today: Date;
+  role: DashboardRole;
+  onOpen: (k: string) => void;
+  onCancel: (ev: CalEvent) => void;
+}) {
+  const [panel, setPanel] = useState<"none" | "bring" | "who">("none");
   if (!ev) {
     return (
-      <Card area="nx" label="Next event">
-        <h2 className="t-head">No events coming up</h2>
-        <p className="t-body t-sec mt-2">When a new outreach day is scheduled, it will appear here.</p>
+      <Card className="c7" label="Next shift">
+        <h2 className="t-head">No Shifts Yet</h2>
+        <p className="t-body t-sec mt-2">Pick a shift below or on the Events page, and it will show here.</p>
       </Card>
     );
   }
   const date = dayOffset(today, ev.d);
   const open = Math.max(0, ev.needed - ev.filled);
+  const toggle = (p: "bring" | "who") => setPanel((cur) => (cur === p ? "none" : p));
   return (
     <motion.section
       variants={cardV}
       aria-labelledby="mh-next-h"
-      style={{ gridArea: "nx" }}
-      className="mh-on-purple relative min-w-0 overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,var(--mh-side)_0%,var(--mh-side-deep)_100%)] p-[22px] text-white shadow-[var(--mh-shadow)] sm:p-[26px]"
+      className="mh-on-purple c7 relative min-w-0 overflow-hidden rounded-[20px] bg-[linear-gradient(150deg,#402479_0%,#2b1858_100%)] p-[22px] text-white shadow-[var(--mh-shadow)] sm:p-[26px]"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <div className="grid w-[calc(96px*var(--s))] flex-none place-items-center rounded-[18px] bg-[var(--mh-gold)] px-3 py-3 text-center leading-none text-[#212121]" aria-hidden="true">
-          <span className="t-label uppercase tracking-[0.06em]">{fmtMon.format(date)}</span>
-          <span className="mt-1 text-[calc(44px*var(--s))] font-bold">{date.getDate()}</span>
-          <span className="t-small mt-1 font-semibold">{fmtDowShort.format(date)}</span>
-        </div>
+        <DateChip date={date} big />
         <div className="min-w-0 flex-1">
-          <p className="t-label text-[var(--mh-cream)]">{role === "admin" ? "Next outreach day" : "Your next shift"}</p>
+          <p className="t-label text-[var(--mh-cream)]">{role === "admin" ? "Next Outreach" : "Your Next Shift"}</p>
           <h2 id="mh-next-h" className="t-title mt-1">
             {ev.title}
           </h2>
           <ul className="t-body mt-4 grid gap-2 text-white/90">
             <li className="flex items-start gap-3">
               <CalendarDays className="mt-[0.2em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-              <span>
-                {whenLabel(ev.d, date)}, {fmtDayLong.format(date)}
-              </span>
+              <span>{dateLine(ev, today)}</span>
             </li>
             <li className="flex items-start gap-3">
               <Clock className="mt-[0.2em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-              <span>
-                {time12(ev.from)} to {time12(ev.to)}
-              </span>
+              <span>{timeText(ev)}</span>
             </li>
             <li className="flex items-start gap-3">
               <MapPin className="mt-[0.2em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
@@ -518,459 +804,598 @@ function NextEventCard({ ev, today, role, onOpen }: { ev: CalEvent | undefined; 
             <span className="text-[var(--mh-cream)]">{open === 0 ? "Fully staffed" : `${open} more needed`}</span>
           </div>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
-            <motion.div className="h-full origin-left rounded-full bg-[var(--mh-gold)]" initial={{ scaleX: 0 }} animate={{ scaleX: ev.filled / ev.needed }} transition={{ duration: 0.8, ease: E_OUT, delay: 0.2 }} />
+            <motion.div
+              className="h-full origin-left rounded-full bg-[var(--mh-gold)]"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: ev.filled / ev.needed }}
+              transition={{ duration: 0.8, ease: E_OUT, delay: 0.2 }}
+            />
           </div>
         </div>
       ) : null}
       <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" className="mh-btn mh-btn-gold" onClick={() => onOpen(iso(date))}>
-          See Event Details
-          <ArrowRight aria-hidden="true" />
-        </button>
-        {role === "admin" ? (
-          <Link href="/admin/manage-users" className="mh-btn bg-white/12 text-white shadow-[inset_0_0_0_2px_rgb(255_255_255/.45)] hover:bg-white/20">
-            <Users aria-hidden="true" />
-            See Who&rsquo;s Coming
-          </Link>
-        ) : null}
+        {role === "volunteer" ? (
+          <>
+            {ev.address ? (
+              <a href={mapsUrl(ev.address)} target="_blank" rel="noopener noreferrer" className="mh-btn mh-btn-gold">
+                <Navigation aria-hidden="true" />
+                Get Directions
+                <span className="sr-only"> (opens Google Maps)</span>
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className="mh-btn mh-btn-ghost"
+              aria-expanded={panel === "bring"}
+              onClick={() => toggle("bring")}
+            >
+              <Package aria-hidden="true" />
+              What to Bring
+            </button>
+            <button type="button" className="mh-btn mh-btn-ghost" onClick={() => onCancel(ev)}>
+              <X aria-hidden="true" />
+              Can&rsquo;t Make It
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="mh-btn mh-btn-gold" onClick={() => onOpen(iso(date))}>
+              See in Calendar
+              <ArrowRight aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="mh-btn mh-btn-ghost"
+              aria-expanded={panel === "who"}
+              onClick={() => toggle("who")}
+            >
+              <Users aria-hidden="true" />
+              See Who&rsquo;s Coming
+            </button>
+          </>
+        )}
       </div>
+      <AnimatePresence initial={false}>
+        {panel !== "none" ? (
+          <motion.div
+            key={panel}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: E_OUT }}
+            className="overflow-hidden"
+          >
+            <div className="mt-5 rounded-2xl bg-white/10 p-4">
+              {panel === "bring" ? (
+                <>
+                  <p className="t-label text-[var(--mh-cream)]">What to Bring</p>
+                  <ul className="t-body mt-2 grid gap-1.5">
+                    {ev.bring.map((b) => (
+                      <li key={b} className="flex items-start gap-3">
+                        <Check
+                          className="mt-[0.2em] h-[1.1em] w-[1.1em] flex-none text-[var(--mh-gold)]"
+                          aria-hidden="true"
+                        />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <>
+                  <p className="t-label text-[var(--mh-cream)]">Signed Up ({ev.filled})</p>
+                  <ul className="t-body mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+                    {Array.from({ length: ev.filled }, (_, i) => (
+                      <li key={i}>{NAMES[i % NAMES.length]}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </motion.section>
   );
 }
 
-function WeekChart() {
-  const max = Math.max(...WEEK.map((w) => w.n));
-  const total = WEEK.reduce((a, w) => a + w.n, 0);
-  const busiest = WEEK.reduce((a, w) => (w.n > a.n ? w : a));
+function ShiftRow({ e, today, action }: { e: CalEvent; today: Date; action: ReactNode }) {
+  const d = dayOffset(today, e.d);
   return (
-    <Card area="wk" labelledBy="mh-week-h" className="flex flex-col">
-      <h2 id="mh-week-h" className="t-head">
-        Volunteers This Week
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-1 last:pb-1">
+      <DateChip date={d} />
+      <span className="min-w-0 flex-1 basis-[200px]">
+        <span className="t-label block">{e.title}</span>
+        <span className="t-small t-sec block">
+          {e.d === 0 ? "Today" : e.d === 1 ? "Tomorrow" : fmtDow.format(d)} · {timeText(e)}
+        </span>
+        <span className="t-small t-sec block">{e.place}</span>
+      </span>
+      {action}
+    </li>
+  );
+}
+
+function MyShifts({ events, today, onOpen }: { events: CalEvent[]; today: Date; onOpen: (k: string) => void }) {
+  return (
+    <Card className="c6" labelledBy="mh-mine-h">
+      <h2 id="mh-mine-h" className="t-head">
+        Your Other Shifts
       </h2>
-      <p className="t-body t-sec mt-1">
-        {total} volunteer shifts in all. {busiest.full} is the busiest day.
-      </p>
-      <ol className="mt-6 grid min-h-[220px] flex-1 grid-cols-7 items-end gap-2 sm:gap-3" aria-label="Volunteer shifts by day">
-        {WEEK.map((w, i) => {
-          const top = w === busiest;
-          return (
-            <li key={w.day} className="grid h-full min-w-0 grid-rows-[auto_1fr_auto] items-end gap-2 text-center">
-              <span className="t-label">{w.n}</span>
-              <span className="relative flex h-full items-end">
-                <motion.span
-                  aria-hidden="true"
-                  className={`block w-full origin-bottom rounded-t-[10px] rounded-b-[4px] ${top ? "bg-[var(--mh-accent)]" : "bg-[var(--mh-purple-line)]"}`}
-                  style={{ height: `${Math.max(8, (w.n / max) * 100)}%` }}
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ duration: 0.6, ease: E_OUT, delay: 0.15 + i * 0.04 }}
-                />
-              </span>
-              <span className={`t-small ${top ? "font-bold" : "t-sec"}`}>
-                <span aria-hidden="true">{w.day}</span>
-                <span className="sr-only">{`${w.full}: ${w.n} volunteers`}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      {events.length ? (
+        <ul className="mt-4 divide-y divide-[var(--border)]">
+          {events.map((e) => (
+            <ShiftRow key={e.id} e={e} today={today} action={null} />
+          ))}
+        </ul>
+      ) : (
+        <p className="t-body t-sec mt-3">Nothing else yet. Choose a shift from Where Help Is Needed.</p>
+      )}
+      <button
+        type="button"
+        onClick={() => onOpen(iso(today))}
+        className="t-label mt-3 inline-flex min-h-[48px] items-center gap-2 text-[var(--mh-accent)] underline-offset-4 hover:underline"
+      >
+        See Them on the Calendar
+        <ArrowRight className="h-5 w-5" aria-hidden="true" />
+      </button>
     </Card>
   );
 }
 
-function ShiftGauge({ filled, needed }: { filled: number; needed: number }) {
-  const pct = needed ? Math.round((filled / needed) * 100) : 0;
-  const R = 80;
-  const C = Math.PI * R;
+function HelpNeeded({ events, today, onSignUp }: { events: CalEvent[]; today: Date; onSignUp: (e: CalEvent) => void }) {
   return (
-    <Card area="gg" labelledBy="mh-gauge-h" className="flex flex-col">
-      <h2 id="mh-gauge-h" className="t-head">
-        Shifts Filled This Month
+    <Card className="c6" labelledBy="mh-help-h">
+      <h2 id="mh-help-h" className="t-head">
+        Where Help Is Needed
       </h2>
-      <div className="relative mx-auto mt-4 w-full max-w-[300px]">
-        <svg viewBox="0 0 200 112" className="h-auto w-full" aria-hidden="true">
-          <path d="M20 100a80 80 0 0 1 160 0" fill="none" strokeWidth={22} strokeLinecap="round" style={{ stroke: "var(--mh-accent-soft)" }} />
-          <motion.path
-            d="M20 100a80 80 0 0 1 160 0"
-            fill="none"
-            strokeWidth={22}
-            strokeLinecap="round"
-            style={{ stroke: "var(--mh-accent)" }}
-            strokeDasharray={C}
-            initial={{ strokeDashoffset: C }}
-            animate={{ strokeDashoffset: C * (1 - pct / 100) }}
-            transition={{ duration: 1, ease: E_OUT, delay: 0.2 }}
-          />
-        </svg>
-        <p className="absolute inset-x-0 bottom-0 text-center">
-          <span className="t-stat block">{pct}%</span>
-        </p>
-      </div>
-      <p className="t-body mt-4 text-center">
-        <b>{filled}</b> of <b>{needed}</b> volunteer spots are filled.
-      </p>
-      <p className="t-small t-sec mt-1 text-center">{needed - filled} spots still need someone.</p>
-    </Card>
-  );
-}
-
-function EventList({ events, today, q, onOpen }: { events: CalEvent[]; today: Date; q: string; onOpen: (k: string) => void }) {
-  return (
-    <Card area="ev" labelledBy="mh-ev-h">
-      <h2 id="mh-ev-h" className="t-head">
-        Coming Up
-      </h2>
-      <ul className="mt-4 grid gap-2">
-        {events.map((e) => {
-          const d = dayOffset(today, e.d);
-          return (
-            <li key={e.id}>
-              <button type="button" onClick={() => onOpen(iso(d))} className={`flex min-h-[64px] w-full items-center gap-4 rounded-2xl p-2.5 text-left transition-colors hover:bg-[var(--mh-accent-soft)] mh-k-${e.kind}`}>
-                <span className="grid w-[calc(60px*var(--s))] flex-none place-items-center rounded-xl bg-[var(--mh-accent-soft)] py-2 leading-none" aria-hidden="true">
-                  <span className="t-small font-semibold uppercase">{fmtMon.format(d)}</span>
-                  <span className="mt-0.5 text-[calc(24px*var(--s))] font-bold">{d.getDate()}</span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="t-label block">
-                    <Highlight text={e.title} q={q} />
+      <p className="t-body t-sec mt-1">Shifts in the next few weeks that still need people.</p>
+      {events.length ? (
+        <ul className="mt-4 divide-y divide-[var(--border)]">
+          {events.map((e) => (
+            <ShiftRow
+              key={e.id}
+              e={e}
+              today={today}
+              action={
+                <span className="flex w-full items-center justify-between gap-3 sm:w-auto sm:flex-col sm:items-end">
+                  <span className="t-small font-semibold text-[var(--mh-amber)]">
+                    {e.needed - e.filled} more needed
                   </span>
-                  <span className="t-small t-sec block">
-                    {whenLabel(e.d, d)} at {time12(e.from)}
-                  </span>
+                  <button
+                    type="button"
+                    className="mh-btn mh-btn-primary !min-h-[48px] !px-5"
+                    onClick={() => onSignUp(e)}
+                  >
+                    Sign Up
+                    <span className="sr-only"> for {e.title}</span>
+                  </button>
                 </span>
-                <ChevronRight className="h-6 w-6 flex-none text-[var(--muted-foreground)]" aria-hidden="true" />
-                <span className="sr-only">, open in calendar</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {events.length === 0 ? <p className="t-body t-sec mt-3">No events match your search.</p> : null}
-    </Card>
-  );
-}
-
-const SIGNUP: Record<SignupState, { text: string; cls: string; icon: LucideIcon }> = {
-  confirmed: { text: "Confirmed", cls: "mh-ok", icon: CircleCheck },
-  signed: { text: "Signed up", cls: "mh-info", icon: Check },
-  needs: { text: "Needs a shift", cls: "mh-warn", icon: Info },
-};
-
-function SignupList({ signups, events, q, onAdd }: { signups: Signup[]; events: CalEvent[]; q: string; onAdd: () => void }) {
-  return (
-    <Card area="pp" labelledBy="mh-pp-h">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="mh-pp-h" className="t-head">
-          Recent Volunteer Sign-Ups
-        </h2>
-        <button type="button" className="mh-btn mh-btn-quiet" onClick={onAdd}>
-          <UserPlus aria-hidden="true" />
-          Add Volunteer
-        </button>
-      </div>
-      <ul className="mt-4 divide-y divide-[var(--border)]">
-        {signups.map((s) => {
-          const ev = events.find((e) => e.id === s.eventId);
-          const st = SIGNUP[s.state];
-          const Icon = st.icon;
-          return (
-            <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
-              <Avatar name={s.name} tint={s.tint} />
-              <span className="min-w-0 flex-1">
-                <span className="t-label block">
-                  <Highlight text={s.name} q={q} />
-                </span>
-                <span className="t-small t-sec block">{ev ? ev.title : "Not signed up for an event yet"}</span>
-              </span>
-              <span className={`mh-pill ${st.cls}`}>
-                <Icon aria-hidden="true" />
-                {st.text}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      {signups.length === 0 ? <p className="t-body t-sec mt-3">No volunteers match your search.</p> : null}
-      <Link href="/admin/manage-users" className="t-label mt-3 inline-flex min-h-[48px] items-center gap-2 text-[var(--mh-accent)] underline-offset-4 hover:underline dark:text-inherit">
-        See All Volunteers
+              }
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="t-body t-sec mt-3">Every shift is full right now. Thank you! New events are added every week.</p>
+      )}
+      <Link
+        href="/events"
+        className="t-label mt-3 inline-flex min-h-[48px] items-center gap-2 text-[var(--mh-accent)] underline-offset-4 hover:underline"
+      >
+        See All Events
         <ArrowRight className="h-5 w-5" aria-hidden="true" />
       </Link>
     </Card>
   );
 }
 
-function MyShifts({ events, today, onOpen }: { events: CalEvent[]; today: Date; onOpen: (k: string) => void }) {
+function Pledges({ pledges, bigTitle, dropBy }: { pledges: Pledge[]; bigTitle: string; dropBy: string }) {
   return (
-    <Card area="pp" labelledBy="mh-mine-h">
-      <h2 id="mh-mine-h" className="t-head">
-        Your Upcoming Shifts
+    <Card className="c5" id="mh-pledges" labelledBy="mh-pl-h">
+      <h2 id="mh-pl-h" className="t-head">
+        Supplies You Pledged
       </h2>
-      <ul className="mt-4 grid gap-3">
-        {events.map((e) => {
-          const d = dayOffset(today, e.d);
-          return (
-            <li key={e.id} className={`mh-bar rounded-2xl bg-[var(--muted)] p-4 pl-5 mh-k-${e.kind}`}>
-              <p className="t-label">{e.title}</p>
-              <p className="t-small t-sec mt-1">
-                {whenLabel(e.d, d)}, {fmtDayLong.format(d)} · {time12(e.from)} to {time12(e.to)}
-              </p>
-              <p className="t-small t-sec">{e.place}</p>
-              <button type="button" onClick={() => onOpen(iso(d))} className="t-label mt-2 inline-flex min-h-[44px] items-center gap-2 underline-offset-4 hover:underline">
-                See Details
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </li>
-          );
-        })}
+      <p className="t-body t-sec mt-1">
+        For the {bigTitle}. Please drop them off in Los Altos by {dropBy}.
+      </p>
+      <ul className="mt-4 divide-y divide-[var(--border)]">
+        {pledges.map((p) => (
+          <li
+            key={p.id}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-1 last:pb-1"
+          >
+            <span className="t-label min-w-0">
+              {p.qty} {p.what}
+            </span>
+            {p.dropped ? (
+              <span className="mh-pill mh-ok">
+                <CircleCheck aria-hidden="true" />
+                Dropped Off
+              </span>
+            ) : (
+              <span className="mh-pill mh-warn">
+                <Clock aria-hidden="true" />
+                Not Yet
+              </span>
+            )}
+          </li>
+        ))}
       </ul>
-      {events.length === 0 ? <p className="t-body t-sec mt-3">You have no shifts yet. Pick one on the Events page.</p> : null}
-      <Link href="/Events/Upcoming" className="mh-btn mh-btn-secondary mt-4 w-full sm:w-auto">
-        <CalendarDays aria-hidden="true" />
-        Find a Shift
+      <Link href="/get-involved#supplies" className="mh-btn mh-btn-secondary mt-5 w-full sm:w-auto">
+        <HandHeart aria-hidden="true" />
+        Pledge More Supplies
       </Link>
     </Card>
   );
 }
 
-function GiveBand({ role }: { role: DashboardRole }) {
+function ShortShifts({ events, today, onOpen }: { events: CalEvent[]; today: Date; onOpen: (k: string) => void }) {
   return (
-    <motion.section variants={cardV} style={{ gridArea: "dn" }} aria-labelledby="mh-give-h" className="mh-card flex min-w-0 flex-col !bg-[var(--mh-cream)] !text-[#212121]">
-      <span className="grid h-[calc(52px*var(--s))] w-[calc(52px*var(--s))] place-items-center rounded-full bg-white/70" aria-hidden="true">
-        <HandHeart className="h-[60%] w-[60%] text-[#402479]" />
-      </span>
-      {role === "admin" ? (
-        <>
-          <h2 id="mh-give-h" className="t-head mt-4">
-            Donations
+    <Card className="c5" id="mh-short" labelledBy="mh-sh-h">
+      <h2 id="mh-sh-h" className="t-head">
+        Shifts That Need People
+      </h2>
+      <p className="t-body t-sec mt-1">Most people missing first.</p>
+      <ul className="mt-3 grid gap-1">
+        {events.map((e) => {
+          const d = dayOffset(today, e.d);
+          return (
+            <li key={e.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(iso(d))}
+                className="w-full rounded-2xl p-3 text-left transition-colors hover:bg-[var(--muted)]"
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="t-label min-w-0">{e.title}</span>
+                  <span className="t-small flex-none font-semibold text-[var(--mh-amber)]">
+                    {e.needed - e.filled} needed
+                  </span>
+                </span>
+                <span className="t-small t-sec mt-0.5 block">
+                  {fmtDow.format(d)}, {fmtDayShort.format(d)} · {e.filled} of {e.needed} signed up
+                </span>
+                <span className="mt-2 block">
+                  <Meter value={e.filled} max={e.needed} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function SupplyGoals({ supplies, bigTitle, onLog }: { supplies: Supply[]; bigTitle: string; onLog: () => void }) {
+  return (
+    <Card className="c6" id="mh-supplies" labelledBy="mh-su-h">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="mh-su-h" className="t-head">
+            Supplies for the {bigTitle}
           </h2>
-          <p className="t-body mt-1 text-[#3d3420]">
-            <span className="t-stat block py-2 text-[#212121]">$2,480</span>
-            raised from 36 donations this month.
-          </p>
-          <Link href="/admin/donations" className="mh-btn mt-5 self-start !bg-[#402479] !text-white hover:!bg-[#2d1a4e]">
-            See Donation Records
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </>
-      ) : (
-        <>
-          <h2 id="mh-give-h" className="t-head mt-4">
-            Help Another Way
-          </h2>
-          <p className="t-body mt-1 text-[#3d3420]">Food, socks, blankets and hygiene items make a real difference every Saturday.</p>
-          <Link href="/Donate" className="mh-btn mt-5 self-start !bg-[#402479] !text-white hover:!bg-[#2d1a4e]">
-            Make a Donation
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </>
-      )}
-    </motion.section>
+          <p className="t-body t-sec mt-1">Collected so far, out of our goal.</p>
+        </div>
+        <button type="button" className="mh-btn mh-btn-quiet" onClick={onLog}>
+          <Plus aria-hidden="true" />
+          Log a Donation
+        </button>
+      </div>
+      <ul className="mt-4 grid gap-4">
+        {supplies.map((s) => {
+          const left = Math.max(0, s.goal - s.have);
+          return (
+            <li key={s.id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="t-label">{s.item}</span>
+                <span className="t-small">
+                  <b className="font-semibold">{s.have}</b> of {s.goal}
+                  <span className="t-sec">{left ? ` · ${left} to go` : " · Goal reached"}</span>
+                </span>
+              </div>
+              <div className="mt-2">
+                <Meter value={s.have} max={s.goal} label={`${s.item}: ${s.have} of ${s.goal}`} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function RecentSignups({ signups, events }: { signups: Signup[]; events: CalEvent[] }) {
+  return (
+    <Card className="c6" labelledBy="mh-rs-h">
+      <h2 id="mh-rs-h" className="t-head">
+        Recent Sign-Ups
+      </h2>
+      <ul className="mt-4 divide-y divide-[var(--border)]">
+        {signups.map((s) => {
+          const ev = events.find((e) => e.id === s.eventId);
+          return (
+            <li key={s.id} className="flex items-center gap-4 py-3.5 first:pt-1 last:pb-1">
+              <Avatar name={s.name} />
+              <span className="min-w-0 flex-1">
+                <span className="t-label block">{s.name}</span>
+                <span className="t-small t-sec block">{ev ? ev.title : "An upcoming event"}</span>
+              </span>
+              <span className="t-small t-sec flex-none text-right">{s.ago}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function DonationLog({ donations }: { donations: Donation[] }) {
+  return (
+    <Card className="c12" labelledBy="mh-dl-h">
+      <h2 id="mh-dl-h" className="t-head">
+        Donations Logged
+      </h2>
+      <ul className="mt-4 divide-y divide-[var(--border)]">
+        {donations.map((d) => (
+          <li
+            key={d.id}
+            className="grid gap-x-6 gap-y-0.5 py-3.5 first:pt-1 last:pb-1 sm:grid-cols-[140px_minmax(0,1fr)_minmax(0,1.4fr)]"
+          >
+            <span className="t-small t-sec">{d.when}</span>
+            <span className="t-label">{d.from}</span>
+            <span className="t-body">
+              {d.qty} {d.what.toLowerCase()}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
 interface HomeProps {
   role: DashboardRole;
   firstName: string;
-  q: string;
   today: Date;
   events: CalEvent[];
+  mine: string[];
   signups: Signup[];
   tasks: Task[];
+  supplies: Supply[];
+  donations: Donation[];
+  pledges: Pledge[];
   sampleData: boolean;
   onDialog: (k: DialogKind) => void;
   onOpenDate: (k: string) => void;
+  onGo: (v: View) => void;
+  onSignUp: (e: CalEvent) => void;
+  onCancel: (e: CalEvent) => void;
 }
 
-function HomeView({ role, firstName, q, today, events, signups, tasks, sampleData, onDialog, onOpenDate }: HomeProps) {
-  const upcoming = events.filter((e) => e.d >= 0).sort((a, b) => a.d - b.d || a.from.localeCompare(b.from));
-  const next = upcoming.find((e) => e.kind === "outreach") ?? upcoming[0];
-  const inMonth = upcoming.filter((e) => e.d <= 30 && e.needed > 0);
-  const filled = inMonth.reduce((a, e) => a + e.filled, 0);
-  const needed = inMonth.reduce((a, e) => a + e.needed, 0);
-  const open = needed - filled;
-  const listed = upcoming.filter((e) => !q || e.title.toLowerCase().includes(q)).slice(0, 5);
-  const people = signups.filter((s) => !q || s.name.toLowerCase().includes(q));
-  const mine = upcoming.filter((e) => e.id === "e2" || e.id === "e3");
-  const openTasks = tasks.filter((t) => t.status !== "done").length;
+function HomeView(p: HomeProps) {
+  const { role, today, events, mine } = p;
+  const upcoming = events.filter((e) => e.d >= 0);
+  const big = bigEvent(today);
+  const dropoff = events.find((e) => e.id === "dropoff");
+  const dropBy = dropoff
+    ? `${fmtDow.format(dayOffset(today, dropoff.d))}, ${fmtDayLong.format(dayOffset(today, dropoff.d))}`
+    : "the day before";
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const soon = upcoming.filter((e) => e.d <= 21 && e.needed > 0);
 
-  return (
-    <>
-      <ViewHead
-        title={`${greeting(today)}, ${firstName}`}
-        sub={role === "admin" ? "Here is what is happening at Much Hope." : "Thank you for serving with Much Hope."}
-        id="mh-h-home"
-      >
-        {role === "admin" ? (
-          <>
-            <button type="button" className="mh-btn mh-btn-primary" onClick={() => onDialog("event")}>
-              <Plus aria-hidden="true" />
-              Add Event
-            </button>
-            <button type="button" className="mh-btn mh-btn-secondary" onClick={() => onDialog("volunteer")}>
-              <UserPlus aria-hidden="true" />
-              Add Volunteer
-            </button>
-          </>
-        ) : (
-          <Link href="/Events/Upcoming" className="mh-btn mh-btn-primary">
+  if (role === "volunteer") {
+    const myEvents = upcoming.filter((e) => mine.includes(e.id));
+    const help = upcoming.filter((e) => !mine.includes(e.id) && e.needed > e.filled && e.d <= 21).slice(0, 4);
+    const pledged = p.pledges.reduce((a, x) => a + x.qty, 0);
+    const notYet = p.pledges.filter((x) => !x.dropped).length;
+    return (
+      <>
+        <ViewHead title={`${greeting()}, ${p.firstName}`} sub="Thank you for serving with Much Hope." id="mh-h-home">
+          <Link href="/events" className="mh-btn mh-btn-primary">
             <CalendarDays aria-hidden="true" />
             Find a Shift
           </Link>
-        )}
+        </ViewHead>
+        <div className="mh-stats mb-4 sm:mb-5">
+          <StatCard
+            title="Your Shifts"
+            value={String(myEvents.length)}
+            note={myEvents[0] ? `Next one ${shortWhen(myEvents[0].d, dayOffset(today, myEvents[0].d))}` : "None yet"}
+            onClick={() => p.onOpenDate(iso(dayOffset(today, myEvents[0]?.d ?? 0)))}
+          />
+          <StatCard title="Hours This Year" value="26" note="Over 9 shifts. Thank you!" />
+          <StatCard
+            title="Supplies Pledged"
+            value={String(pledged)}
+            note={notYet ? `${notYet} still to drop off` : "All dropped off"}
+            onClick={() => scrollTo("mh-pledges")}
+          />
+        </div>
+        <div className="mh-grid">
+          <NextEventCard ev={myEvents[0]} today={today} role={role} onOpen={p.onOpenDate} onCancel={p.onCancel} />
+          <Pledges pledges={p.pledges} bigTitle={big.title} dropBy={dropBy} />
+          <MyShifts events={myEvents.slice(1)} today={today} onOpen={p.onOpenDate} />
+          <HelpNeeded events={help} today={today} onSignUp={p.onSignUp} />
+        </div>
+        {p.sampleData ? <SampleNote /> : null}
+      </>
+    );
+  }
+
+  const next = upcoming.find((e) => e.kind === "outreach");
+  const filled = soon.reduce((a, e) => a + e.filled, 0);
+  const open = soon.reduce((a, e) => a + Math.max(0, e.needed - e.filled), 0);
+  const short = soon
+    .filter((e) => e.needed > e.filled && e.id !== next?.id)
+    .sort((a, b) => b.needed - b.filled - (a.needed - a.filled) || a.d - b.d)
+    .slice(0, 5);
+  const collected = p.supplies.reduce((a, s) => a + s.have, 0);
+  const openTasks = p.tasks.filter((t) => !t.done).length;
+  return (
+    <>
+      <ViewHead
+        title={`${greeting()}, ${p.firstName}`}
+        sub={`${openTasks} jobs on your to-do list. Here is the next three weeks.`}
+        id="mh-h-home"
+      >
+        <button type="button" className="mh-btn mh-btn-primary" onClick={() => p.onDialog("event")}>
+          <Plus aria-hidden="true" />
+          Add Event
+        </button>
+        <button type="button" className="mh-btn mh-btn-secondary" onClick={() => p.onDialog("donation")}>
+          <HandHeart aria-hidden="true" />
+          Log a Donation
+        </button>
       </ViewHead>
-
-      {sampleData ? <SampleNote /> : null}
-
-      <div className="mh-grid">
-        {role === "admin" ? (
-          <>
-            <StatCard area="s1" title="Events Coming Up" value={String(upcoming.length)} note="In the next four weeks" />
-            <StatCard area="s2" title="Volunteers Signed Up" value={String(filled)} note="For events this month" />
-            <StatCard area="s3" title="Spots Still Open" value={String(open)} note={open > 0 ? "These shifts need volunteers" : "Every shift is covered"} tone={open > 0 ? "attention" : "plain"} />
-            <StatCard area="s4" title="Jobs on the To-Do List" value={String(openTasks)} note="Not finished yet" />
-          </>
-        ) : (
-          <>
-            <StatCard area="s1" title="Your Shifts" value={String(mine.length)} note="Coming up soon" />
-            <StatCard area="s2" title="Hours You Have Given" value="26" note="This year. Thank you!" />
-            <StatCard area="s3" title="Spots Still Open" value={String(open)} note="Shifts that need help" tone={open > 0 ? "attention" : "plain"} />
-            <StatCard area="s4" title="Events Coming Up" value={String(upcoming.length)} note="In the next four weeks" />
-          </>
-        )}
-
-        <NextEventCard ev={role === "admin" ? next : mine[0]} today={today} role={role} onOpen={onOpenDate} />
-        <WeekChart />
-        {role === "admin" ? <SignupList signups={people} events={events} q={q} onAdd={() => onDialog("volunteer")} /> : <MyShifts events={mine} today={today} onOpen={onOpenDate} />}
-        <EventList events={listed} today={today} q={q} onOpen={onOpenDate} />
-        <ShiftGauge filled={filled} needed={needed} />
-        <GiveBand role={role} />
+      <div className="mh-stats mb-4 sm:mb-5">
+        <StatCard
+          title="Volunteers Signed Up"
+          value={String(filled)}
+          note="For the next three weeks"
+          onClick={() => p.onGo("calendar")}
+        />
+        <StatCard
+          title="Spots Still Open"
+          value={String(open)}
+          note={open > 0 ? "See which shifts need people" : "Every shift is covered"}
+          tone={open > 0 ? "attention" : "plain"}
+          onClick={() => scrollTo("mh-short")}
+        />
+        <StatCard
+          title="Supplies Collected"
+          value={collected.toLocaleString("en-US")}
+          note={`For the ${big.title}`}
+          onClick={() => scrollTo("mh-supplies")}
+        />
       </div>
+      <div className="mh-grid">
+        <NextEventCard ev={next} today={today} role={role} onOpen={p.onOpenDate} onCancel={p.onCancel} />
+        <ShortShifts events={short} today={today} onOpen={p.onOpenDate} />
+        <SupplyGoals supplies={p.supplies} bigTitle={big.title} onLog={() => p.onDialog("donation")} />
+        <RecentSignups signups={p.signups} events={events} />
+        <DonationLog donations={p.donations} />
+      </div>
+      {p.sampleData ? <SampleNote /> : null}
     </>
   );
 }
 
 /* ---------------------------------------------------------------- to-do view */
 
-const NEXT_STEP: Record<Status, { to: Status; label: string; icon: LucideIcon; cls: string }> = {
-  todo: { to: "doing", label: "Start This Job", icon: Play, cls: "mh-btn-secondary" },
-  doing: { to: "done", label: "Mark as Done", icon: Check, cls: "mh-btn-primary" },
-  done: { to: "todo", label: "Move Back to To Do", icon: RotateCcw, cls: "mh-btn-quiet" },
-};
-
-function TaskCard({ t, q, onMove }: { t: Task; q: string; onMove: (s: Status) => void }) {
+function TaskRow({ t, onToggle }: { t: Task; onToggle: () => void }) {
   const due = dueLabel(t);
-  const step = NEXT_STEP[t.status];
-  const Icon = step.icon;
-  const names = t.who.map((id) => PEOPLE.find((p) => p.id === id)?.name ?? "").filter(Boolean);
   return (
-    <motion.li layout transition={{ layout: { type: "spring", bounce: 0, duration: 0.4 } }} className="mh-card !rounded-[18px] !p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mh-pill mh-info">{t.cat}</span>
-        {t.urgent && t.status !== "done" ? <span className="mh-pill mh-bad">Urgent</span> : null}
-      </div>
-      <p className={`t-label mt-3 ${t.status === "done" ? "t-sec line-through decoration-2" : ""}`}>
-        <Highlight text={t.title} q={q} />
-      </p>
-      <p className={`t-small mt-2 flex items-center gap-2 ${due.late ? "font-semibold text-[var(--mh-red)]" : "t-sec"}`}>
-        <Clock className="h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-        {due.text}
-      </p>
-      <p className="t-small t-sec mt-1 flex items-center gap-2">
-        <UserRound className="h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-        {names.join(", ")}
-      </p>
-      <button type="button" className={`mh-btn ${step.cls} mt-4 w-full`} onClick={() => onMove(step.to)}>
-        <Icon aria-hidden="true" />
-        {step.label}
-        <span className="sr-only">: {t.title}</span>
+    <motion.li layout transition={{ layout: { type: "spring", bounce: 0, duration: 0.4 } }} className="py-1">
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={t.done}
+        onClick={onToggle}
+        className="flex min-h-[72px] w-full items-start gap-4 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-[var(--muted)]"
+      >
+        <span
+          aria-hidden="true"
+          className={`mt-0.5 grid h-[calc(32px*var(--s))] w-[calc(32px*var(--s))] flex-none place-items-center rounded-full transition-colors ${
+            t.done ? "bg-[var(--mh-accent)] text-white" : "shadow-[inset_0_0_0_2.5px_var(--mh-purple-line)]"
+          }`}
+        >
+          {t.done ? <Check className="h-[60%] w-[60%]" strokeWidth={3} /> : null}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`t-label block ${t.done ? "t-sec line-through decoration-2" : ""}`}>{t.title}</span>
+          <span className="t-small mt-1 flex flex-wrap gap-x-4 gap-y-1">
+            <span
+              className={`inline-flex items-center gap-1.5 ${due.late ? "font-semibold text-[var(--mh-red)]" : "t-sec"}`}
+            >
+              <Clock className="h-[1.05em] w-[1.05em] flex-none" aria-hidden="true" />
+              {due.text}
+            </span>
+            <span className="t-sec inline-flex items-center gap-1.5">
+              <UserRound className="h-[1.05em] w-[1.05em] flex-none" aria-hidden="true" />
+              {t.who}
+            </span>
+          </span>
+        </span>
       </button>
     </motion.li>
   );
 }
 
-type TaskFilter = "all" | "mine" | "urgent";
-
-function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { id: T; label: string }[]; label: string }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-[20px] bg-[var(--card)] p-1.5 shadow-[var(--mh-shadow)]">
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(o.id)}
-            className={`t-label relative min-h-[48px] rounded-2xl px-5 transition-colors ${on ? "text-[var(--mh-on-accent)]" : "hover:bg-[var(--mh-accent-soft)]"}`}
-          >
-            {on ? <motion.span layoutId={`seg-${label}`} className="absolute inset-0 rounded-2xl bg-[var(--mh-accent)]" transition={{ type: "spring", bounce: 0, duration: 0.35 }} /> : null}
-            <span className="relative inline-flex items-center gap-2">
-              {on ? <Check className="h-[1.1em] w-[1.1em]" aria-hidden="true" /> : null}
-              {o.label}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function TodoView({ q, tasks, onMove, onDialog }: { q: string; tasks: Task[]; onMove: (id: string, s: Status) => void; onDialog: (k: DialogKind) => void }) {
-  const [filter, setFilter] = useState<TaskFilter>("all");
-  const shown = tasks.filter((t) => {
-    if (filter === "mine" && !t.who.includes(ME)) return false;
-    if (filter === "urgent" && !(t.urgent && t.status !== "done")) return false;
-    if (q && !`${t.title} ${t.cat}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
+function TodoView({
+  tasks,
+  onToggle,
+  onDialog,
+}: {
+  tasks: Task[];
+  onToggle: (id: string) => void;
+  onDialog: (k: DialogKind) => void;
+}) {
+  const [showDone, setShowDone] = useState(false);
+  const open = tasks.filter((t) => !t.done).sort((a, b) => a.due - b.due);
+  const week = open.filter((t) => t.due <= 6);
+  const later = open.filter((t) => t.due > 6);
+  const done = tasks.filter((t) => t.done);
+  const group = (title: string, list: Task[]) =>
+    list.length ? (
+      <Card labelledBy={`mh-g-${title}`}>
+        <h2 id={`mh-g-${title}`} className="t-head px-3">
+          {title}
+        </h2>
+        <ul className="mt-2 divide-y divide-[var(--border)]">
+          <AnimatePresence initial={false}>
+            {list.map((t) => (
+              <TaskRow key={t.id} t={t} onToggle={() => onToggle(t.id)} />
+            ))}
+          </AnimatePresence>
+        </ul>
+      </Card>
+    ) : null;
   return (
     <>
-      <ViewHead title="To-Do List" sub="Jobs that need doing before our next outreach. Press the button on a job to move it along." id="mh-h-todo">
+      <ViewHead
+        title="To-Do List"
+        sub="Jobs to finish before our next outreaches. Tap a job when it is done."
+        id="mh-h-todo"
+      >
         <button type="button" className="mh-btn mh-btn-primary" onClick={() => onDialog("task")}>
           <Plus aria-hidden="true" />
           Add a Job
         </button>
       </ViewHead>
-      <motion.div variants={cardV} className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <Segmented<TaskFilter>
-          label="Show"
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { id: "all", label: "All Jobs" },
-            { id: "mine", label: "My Jobs" },
-            { id: "urgent", label: "Urgent" },
-          ]}
-        />
-        <p className="t-body t-sec">
-          Showing <b className="text-[var(--foreground)]">{shown.length}</b> {shown.length === 1 ? "job" : "jobs"}
-        </p>
-      </motion.div>
-      <div className="mh-board">
-        {STATUSES.map((s) => {
-          const list = shown.filter((t) => t.status === s.id);
-          return (
-            <motion.section key={s.id} variants={cardV} aria-labelledby={`mh-col-${s.id}`} className="min-w-0 rounded-[24px] bg-[var(--muted)] p-3 shadow-[inset_0_0_0_1.5px_var(--border)] sm:p-4">
-              <div className="flex items-center gap-3 px-1 pb-3 pt-1">
-                <h2 id={`mh-col-${s.id}`} className="t-head">
-                  {s.label}
-                </h2>
-                <span className="t-label ml-auto grid min-w-[2.2em] place-items-center rounded-full bg-[var(--card)] px-2 py-0.5 shadow-[inset_0_0_0_1.5px_var(--border)]" aria-label={`${list.length} jobs`}>
-                  {list.length}
-                </span>
-              </div>
-              <ul className="grid gap-3">
-                <AnimatePresence initial={false}>
-                  {list.map((t) => (
-                    <TaskCard key={t.id} t={t} q={q} onMove={(to) => onMove(t.id, to)} />
-                  ))}
-                </AnimatePresence>
+      <div className="grid max-w-[880px] gap-4 sm:gap-5">
+        {open.length === 0 ? (
+          <Card>
+            <p className="t-body">Everything is done. Add a job when something new comes up.</p>
+          </Card>
+        ) : null}
+        {group("This Week", week)}
+        {group("Later", later)}
+        {done.length ? (
+          <Card labelledBy="mh-g-done">
+            <button
+              type="button"
+              aria-expanded={showDone}
+              onClick={() => setShowDone((s) => !s)}
+              className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3 text-left"
+            >
+              <h2 id="mh-g-done" className="t-head">
+                Done ({done.length})
+              </h2>
+              <ChevronDown
+                className={`h-6 w-6 flex-none transition-transform ${showDone ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+            {showDone ? (
+              <ul className="mt-2 divide-y divide-[var(--border)]">
+                {done.map((t) => (
+                  <TaskRow key={t.id} t={t} onToggle={() => onToggle(t.id)} />
+                ))}
               </ul>
-              {list.length === 0 ? <p className="t-body t-sec rounded-2xl px-3 py-6 text-center">{q ? "No jobs match your search." : s.empty}</p> : null}
-            </motion.section>
-          );
-        })}
+            ) : null}
+          </Card>
+        ) : null}
       </div>
     </>
   );
@@ -978,7 +1403,23 @@ function TodoView({ q, tasks, onMove, onDialog }: { q: string; tasks: Task[]; on
 
 /* ------------------------------------------------------------- calendar view */
 
-function CalendarView({ q, today, events, selected, setSelected, role }: { q: string; today: Date; events: CalEvent[]; selected: string; setSelected: (k: string) => void; role: DashboardRole }) {
+function CalendarView({
+  today,
+  events,
+  mine,
+  selected,
+  setSelected,
+  role,
+  onSignUp,
+}: {
+  today: Date;
+  events: CalEvent[];
+  mine: string[];
+  selected: string;
+  setSelected: (k: string) => void;
+  role: DashboardRole;
+  onSignUp: (e: CalEvent) => void;
+}) {
   const todayIso = iso(today);
   const sel = selected;
   const selDate = parseIso(sel);
@@ -995,8 +1436,10 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
   const byDay = useMemo(() => {
     const m: Record<string, CalEvent[]> = {};
     events.forEach((e) => {
-      const k = iso(dayOffset(today, e.d));
-      (m[k] = m[k] || []).push(e);
+      for (let i = 0; i < (e.days ?? 1); i++) {
+        const k = iso(dayOffset(today, e.d + i));
+        (m[k] = m[k] || []).push(e);
+      }
     });
     Object.keys(m).forEach((k) => m[k].sort((a, b) => a.from.localeCompare(b.from)));
     return m;
@@ -1005,7 +1448,10 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
   const lead = month.getDay();
   const dim = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const total = Math.ceil((lead + dim) / 7) * 7;
-  const cells = Array.from({ length: total }, (_, i) => new Date(month.getFullYear(), month.getMonth(), 1 - lead + i, 12));
+  const cells = Array.from(
+    { length: total },
+    (_, i) => new Date(month.getFullYear(), month.getMonth(), 1 - lead + i, 12),
+  );
 
   const step = (n: number) => {
     const m = new Date(month.getFullYear(), month.getMonth() + n, 1, 12);
@@ -1029,15 +1475,17 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
   };
 
   const agenda = byDay[sel] || [];
-  const upcoming = events
-    .filter((e) => e.d >= 0 && (!q || e.title.toLowerCase().includes(q)))
-    .sort((a, b) => a.d - b.d || a.from.localeCompare(b.from))
-    .slice(0, 5);
+  const upcoming = events.filter((e) => e.d >= 0).slice(0, 5);
   const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const selPast = daysBetween(today, selDate) < 0;
 
   return (
     <>
-      <ViewHead title="Calendar" sub="Outreach days, packing nights, trainings and deadlines. Choose a day to see what is happening." id="mh-h-calendar">
+      <ViewHead
+        title="Calendar"
+        sub="Outreaches, packing nights, shelter dinners and deadlines. Choose a day to see what is happening."
+        id="mh-h-calendar"
+      >
         <button type="button" className="mh-btn mh-btn-secondary" onClick={() => setSelected(todayIso)}>
           <CalendarDays aria-hidden="true" />
           Go to Today
@@ -1050,11 +1498,21 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
               {fmtMonth.format(month)}
             </h2>
             <div className="flex gap-2">
-              <button type="button" onClick={() => step(-1)} className="mh-btn mh-btn-quiet !px-4" aria-label="Previous month">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                className="mh-btn mh-btn-quiet !px-4"
+                aria-label="Previous month"
+              >
                 <ChevronLeft aria-hidden="true" />
                 <span className="hidden sm:inline">Previous</span>
               </button>
-              <button type="button" onClick={() => step(1)} className="mh-btn mh-btn-quiet !px-4" aria-label="Next month">
+              <button
+                type="button"
+                onClick={() => step(1)}
+                className="mh-btn mh-btn-quiet !px-4"
+                aria-label="Next month"
+              >
                 <span className="hidden sm:inline">Next</span>
                 <ChevronRight aria-hidden="true" />
               </button>
@@ -1084,7 +1542,11 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
                   aria-label={`${fmtFull.format(d)}${isToday ? ", today" : ""}, ${evts.length ? `${evts.length} event${evts.length > 1 ? "s" : ""}` : "no events"}`}
                   onClick={() => setSelected(k)}
                   className={`flex min-h-[calc(60px*var(--s))] min-w-0 flex-col items-center gap-1 rounded-[14px] p-1.5 transition-colors md:min-h-[calc(96px*var(--s))] md:items-start md:p-2 ${
-                    on ? "bg-[var(--mh-accent-soft)] shadow-[inset_0_0_0_3px_var(--mh-accent)]" : out ? "opacity-50 hover:bg-[var(--mh-accent-soft)]" : "bg-[var(--muted)] hover:bg-[var(--mh-accent-soft)]"
+                    on
+                      ? "bg-[var(--mh-accent-soft)] shadow-[inset_0_0_0_3px_var(--mh-accent)]"
+                      : out
+                        ? "opacity-50 hover:bg-[var(--mh-accent-soft)]"
+                        : "bg-[var(--side)] shadow-[inset_0_0_0_1px_var(--border)] hover:bg-[var(--mh-accent-soft)]"
                   }`}
                 >
                   <span
@@ -1119,7 +1581,7 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
 
         <div className="grid min-w-0 gap-4 lg:gap-5">
           <Card labelledBy="mh-agenda-h">
-            <p className="t-label text-[var(--mh-accent)] dark:text-inherit">
+            <p className="t-label text-[var(--mh-accent)]">
               {fmtDow.format(selDate)}
               {sel === todayIso ? " · Today" : ""}
             </p>
@@ -1128,30 +1590,43 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
             </h2>
             {agenda.length ? (
               <ol className="mt-4 grid gap-3">
-                {agenda.map((e) => (
-                  <li key={e.id} className={`mh-bar rounded-2xl bg-[var(--muted)] p-4 pl-5 mh-k-${e.kind}`}>
-                    <p className="t-small font-semibold text-[var(--c)]">{KINDS[e.kind]}</p>
-                    <p className="t-label mt-0.5">{e.title}</p>
-                    <p className="t-small t-sec mt-2 flex items-start gap-2">
-                      <Clock className="mt-[0.15em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-                      {time12(e.from)} to {time12(e.to)}
-                    </p>
-                    <p className="t-small t-sec mt-1 flex items-start gap-2">
-                      <MapPin className="mt-[0.15em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
-                      {e.place}
-                    </p>
-                    {e.needed > 0 ? (
-                      <p className="t-small mt-2 font-semibold">
-                        {e.filled} of {e.needed} volunteers signed up
+                {agenda.map((e) => {
+                  const isMine = mine.includes(e.id);
+                  return (
+                    <li
+                      key={e.id}
+                      className={`rounded-2xl bg-[var(--side)] p-4 pl-5 shadow-[inset_6px_0_0_var(--c),inset_0_0_0_1px_var(--border)] mh-k-${e.kind}`}
+                    >
+                      <p className="t-small font-semibold text-[var(--c)]">{KINDS[e.kind]}</p>
+                      <p className="t-label mt-0.5">{e.title}</p>
+                      <p className="t-small t-sec mt-2 flex items-start gap-2">
+                        <Clock className="mt-[0.15em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
+                        {timeText(e)}
                       </p>
-                    ) : null}
-                    {role === "volunteer" && e.needed > e.filled && e.d >= 0 ? (
-                      <Link href="/Events/Upcoming" className="mh-btn mh-btn-primary mt-3 w-full">
-                        Sign Up on the Events Page
-                      </Link>
-                    ) : null}
-                  </li>
-                ))}
+                      <p className="t-small t-sec mt-1 flex items-start gap-2">
+                        <MapPin className="mt-[0.15em] h-[1.1em] w-[1.1em] flex-none" aria-hidden="true" />
+                        {e.place}
+                      </p>
+                      {e.needed > 0 ? (
+                        <p className="t-small mt-2 font-semibold">
+                          {e.filled} of {e.needed} volunteers signed up
+                        </p>
+                      ) : null}
+                      {role === "volunteer" && isMine ? (
+                        <p className="mt-3">
+                          <span className="mh-pill mh-ok">
+                            <CircleCheck aria-hidden="true" />
+                            You Are Signed Up
+                          </span>
+                        </p>
+                      ) : role === "volunteer" && e.needed > e.filled && !selPast ? (
+                        <button type="button" className="mh-btn mh-btn-primary mt-3 w-full" onClick={() => onSignUp(e)}>
+                          Sign Up for This Shift
+                        </button>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ol>
             ) : (
               <p className="t-body t-sec mt-4">Nothing is planned for this day.</p>
@@ -1174,18 +1649,17 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
                       aria-pressed={k === sel}
                       className={`flex min-h-[60px] w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-[var(--mh-accent-soft)] ${k === sel ? "bg-[var(--mh-accent-soft)]" : ""}`}
                     >
-                      <span className="t-label w-[calc(92px*var(--s))] flex-none">{whenLabel(e.d, d) === fmtDow.format(d) ? `${fmtMon.format(d)} ${d.getDate()}` : whenLabel(e.d, d)}</span>
+                      <span className="t-label w-[calc(92px*var(--s))] flex-none">
+                        {e.d <= 1 ? whenLabel(e.d, d) : fmtDayShort.format(d)}
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="t-label block">
-                          <Highlight text={e.title} q={q} />
-                        </span>
-                        <span className="t-small t-sec block">{time12(e.from)}</span>
+                        <span className="t-label block">{e.title}</span>
+                        <span className="t-small t-sec block">{timeText(e)}</span>
                       </span>
                     </button>
                   </li>
                 );
               })}
-              {upcoming.length === 0 ? <li className="t-body t-sec p-2">No events match your search.</li> : null}
             </ol>
           </Card>
         </div>
@@ -1196,12 +1670,12 @@ function CalendarView({ q, today, events, selected, setSelected, role }: { q: st
 
 /* ------------------------------------------------------------------ dialog */
 
-type DialogKind = "event" | "volunteer" | "task";
+type DialogKind = "event" | "donation" | "task";
 
 interface Field {
   name: string;
   label: string;
-  type: "text" | "date" | "time" | "select";
+  type: "text" | "date" | "time" | "number" | "select";
   value: string;
   options?: string[];
   hint?: string;
@@ -1209,7 +1683,19 @@ interface Field {
   min?: string;
 }
 
-function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; fields: Field[]; submit: string; onClose: () => void; onSubmit: (v: Record<string, string>) => void }) {
+function Dialog({
+  title,
+  fields,
+  submit,
+  onClose,
+  onSubmit,
+}: {
+  title: string;
+  fields: Field[];
+  submit: string;
+  onClose: () => void;
+  onSubmit: (v: Record<string, string>) => void;
+}) {
   const [vals, setVals] = useState<Record<string, string>>(() => {
     const o: Record<string, string> = {};
     fields.forEach((f) => (o[f.name] = f.value));
@@ -1249,6 +1735,8 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
     const next: Record<string, string> = {};
     fields.forEach((f) => {
       if (f.required && !vals[f.name]?.trim()) next[f.name] = `Please fill in “${f.label}.”`;
+      else if (f.type === "number" && f.required && !(Number(vals[f.name]) > 0))
+        next[f.name] = "Please enter a number above 0.";
     });
     setErrs(next);
     const bad = fields.find((f) => next[f.name]);
@@ -1260,8 +1748,19 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
   };
 
   return (
-    <motion.div className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button type="button" tabIndex={-1} aria-label="Close" className="fixed inset-0 cursor-default bg-[rgb(29_18_51/0.5)]" onClick={onClose} />
+    <motion.div
+      className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close"
+        className="fixed inset-0 cursor-default bg-[rgb(29_18_51/0.5)]"
+        onClick={onClose}
+      />
       <motion.form
         ref={boxRef}
         role="dialog"
@@ -1273,7 +1772,7 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 10, transition: { duration: 0.15 } }}
         transition={{ duration: 0.3, ease: E_OUT }}
-        className="relative my-6 grid w-full max-w-[520px] gap-5 rounded-[26px] bg-[var(--card)] p-6 text-[var(--foreground)] shadow-[var(--mh-pop)] sm:p-8"
+        className="relative my-6 grid w-full max-w-[520px] gap-5 rounded-[24px] bg-[var(--card)] p-6 text-[var(--foreground)] shadow-[var(--mh-pop)] sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={`${id}-t`} className="t-title">
@@ -1291,7 +1790,12 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
               {f.required ? null : <span className="t-sec font-normal"> (optional)</span>}
             </span>
             {f.type === "select" ? (
-              <select name={f.name} value={vals[f.name]} onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))} className="mh-input">
+              <select
+                name={f.name}
+                value={vals[f.name]}
+                onChange={(e) => setVals((v) => ({ ...v, [f.name]: e.target.value }))}
+                className="mh-input"
+              >
                 {f.options?.map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -1303,6 +1807,7 @@ function Dialog({ title, fields, submit, onClose, onSubmit }: { title: string; f
                 name={f.name}
                 type={f.type}
                 min={f.min}
+                inputMode={f.type === "number" ? "numeric" : undefined}
                 maxLength={80}
                 value={vals[f.name]}
                 aria-invalid={!!errs[f.name]}
@@ -1363,10 +1868,19 @@ function Switch({ on, label, desc, onToggle }: { on: boolean; label: string; des
         onClick={onToggle}
         className={`relative flex h-[40px] w-[96px] flex-none items-center rounded-full px-1 transition-colors ${on ? "bg-[var(--mh-accent)]" : "bg-[var(--border)] shadow-[inset_0_0_0_2px_var(--muted-foreground)]"}`}
       >
-        <span className={`t-small absolute font-bold ${on ? "left-3 text-[var(--mh-on-accent)]" : "right-3 text-[var(--foreground)]"}`} aria-hidden="true">
+        <span
+          className={`t-small absolute font-semibold ${on ? "left-3 text-[var(--mh-on-accent)]" : "right-3 text-[var(--foreground)]"}`}
+          aria-hidden="true"
+        >
           {on ? "On" : "Off"}
         </span>
-        <motion.span aria-hidden="true" className="relative h-8 w-8 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3)]" initial={false} animate={{ x: on ? 56 : 0 }} transition={{ duration: 0.25, ease: E_OUT }} />
+        <motion.span
+          aria-hidden="true"
+          className="relative h-8 w-8 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3)]"
+          initial={false}
+          animate={{ x: on ? 56 : 0 }}
+          transition={{ duration: 0.25, ease: E_OUT }}
+        />
       </button>
     </li>
   );
@@ -1374,20 +1888,36 @@ function Switch({ on, label, desc, onToggle }: { on: boolean; label: string; des
 
 type SetTab = "display" | "notify" | "account";
 
-function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onToast }: { role: DashboardRole; size: TextSize; onSize: (s: TextSize) => void; userName: string; userEmail?: string; onSignOut?: () => void; onToast: (m: string) => void }) {
+function SettingsView({
+  role,
+  size,
+  onSize,
+  userName,
+  userEmail,
+  onSignOut,
+  onToast,
+}: {
+  role: DashboardRole;
+  size: TextSize;
+  onSize: (s: TextSize) => void;
+  userName: string;
+  userEmail?: string;
+  onSignOut?: () => void;
+  onToast: (m: string) => void;
+}) {
   const [tab, setTab] = useState<SetTab>("display");
   const switches =
     role === "admin"
       ? [
-          { t: "A new volunteer signs up", d: "Get an email when someone joins an event." },
-          { t: "A donation comes in", d: "Get an email for each new donation." },
-          { t: "Shifts need people", d: "A reminder three days before an event that is short of volunteers." },
-          { t: "Weekly summary", d: "A short email every Monday morning." },
+          { t: "A Volunteer Signs Up", d: "An email when someone signs up for a shift." },
+          { t: "A Donation Is Logged", d: "An email when supplies are checked in." },
+          { t: "Shifts Need People", d: "A reminder three days before an event that is short of volunteers." },
+          { t: "Weekly Summary", d: "A short email every Monday morning." },
         ]
       : [
-          { t: "Shift reminders", d: "An email the day before each of your shifts." },
-          { t: "New events", d: "Hear about new outreach days when they are added." },
-          { t: "Weekly summary", d: "A short email every Monday morning." },
+          { t: "Shift Reminders", d: "An email the day before each of your shifts." },
+          { t: "New Events", d: "Hear about new outreaches when they are added." },
+          { t: "Weekly Summary", d: "A short email every Monday morning." },
         ];
   const [sw, setSw] = useState<boolean[]>(() => switches.map((_, i) => i < 2));
   const tabs: { id: SetTab; label: string; icon: LucideIcon }[] = [
@@ -1395,15 +1925,19 @@ function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onTo
     { id: "notify", label: "Emails", icon: Bell },
     { id: "account", label: "My Account", icon: UserRound },
   ];
-  const sizes: { id: TextSize; label: string; sample: string }[] = [
-    { id: 1, label: "Standard", sample: "18px" },
-    { id: 2, label: "Large", sample: "22px" },
-    { id: 3, label: "Largest", sample: "25px" },
+  const sizes: { id: TextSize; label: string }[] = [
+    { id: 1, label: "Standard" },
+    { id: 2, label: "Large" },
+    { id: 3, label: "Largest" },
   ];
 
   return (
     <>
-      <ViewHead title="Settings" sub="Make the dashboard easier to read, and choose which emails you get." id="mh-h-settings" />
+      <ViewHead
+        title="Settings"
+        sub="Make the dashboard easier to read, and choose which emails you get."
+        id="mh-h-settings"
+      />
       <div className="mh-set">
         <Card className="!p-2.5 md:self-start" label="Settings sections">
           <div role="tablist" aria-label="Settings sections" className="grid gap-1">
@@ -1419,10 +1953,16 @@ function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onTo
                   aria-controls={`mh-pane-${t.id}`}
                   id={`mh-tab-${t.id}`}
                   onClick={() => setTab(t.id)}
-                  className={`t-label relative flex min-h-[56px] items-center gap-3 rounded-2xl px-4 text-left transition-colors ${on ? "text-[var(--mh-on-accent)]" : "hover:bg-[var(--mh-accent-soft)]"}`}
+                  className={`t-label relative flex min-h-[56px] items-center gap-3 rounded-2xl px-4 text-left transition-colors ${on ? "text-[var(--heading)]" : "font-medium hover:bg-[var(--muted)]"}`}
                 >
-                  {on ? <motion.span layoutId="mh-set-pill" className="absolute inset-0 rounded-2xl bg-[var(--mh-accent)]" transition={{ type: "spring", bounce: 0, duration: 0.35 }} /> : null}
-                  <Icon className="relative h-[1.2em] w-[1.2em] flex-none" aria-hidden="true" />
+                  {on ? (
+                    <motion.span
+                      layoutId="mh-set-pill"
+                      className="absolute inset-0 rounded-2xl bg-[var(--mh-accent-soft)]"
+                      transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+                    />
+                  ) : null}
+                  <Icon className="relative h-[1.2em] w-[1.2em] flex-none" strokeWidth={1.75} aria-hidden="true" />
                   <span className="relative">{t.label}</span>
                 </button>
               );
@@ -1435,7 +1975,9 @@ function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onTo
             {tab === "display" ? (
               <div>
                 <h2 className="t-title">Text Size</h2>
-                <p className="t-body t-sec mt-1">Choose the size that is most comfortable to read. The whole dashboard changes right away.</p>
+                <p className="t-body t-sec mt-1">
+                  Choose the size that is most comfortable to read. The whole dashboard changes right away.
+                </p>
                 <div role="radiogroup" aria-label="Text size" className="mt-6 grid gap-3 sm:grid-cols-3">
                   {sizes.map((o) => {
                     const on = o.id === size;
@@ -1447,22 +1989,30 @@ function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onTo
                         aria-checked={on}
                         onClick={() => onSize(o.id)}
                         className={`flex min-h-[120px] flex-col items-start justify-between rounded-[18px] p-4 text-left transition-colors ${
-                          on ? "bg-[var(--mh-accent-soft)] shadow-[inset_0_0_0_3px_var(--mh-accent)]" : "bg-[var(--muted)] shadow-[inset_0_0_0_2px_var(--border)] hover:bg-[var(--mh-accent-soft)]"
+                          on
+                            ? "bg-[var(--mh-accent-soft)] shadow-[inset_0_0_0_3px_var(--mh-accent)]"
+                            : "bg-[var(--side)] shadow-[inset_0_0_0_2px_var(--border)] hover:bg-[var(--mh-accent-soft)]"
                         }`}
                       >
-                        <span className="font-bold leading-none" style={{ fontSize: o.id === 1 ? 26 : o.id === 2 ? 32 : 38 }} aria-hidden="true">
+                        <span
+                          className="font-semibold leading-none text-[var(--heading)]"
+                          style={{ fontSize: o.id === 1 ? 26 : o.id === 2 ? 32 : 38 }}
+                          aria-hidden="true"
+                        >
                           Aa
                         </span>
                         <span className="t-label mt-3 flex w-full items-center justify-between gap-2">
                           {o.label}
-                          {on ? <CircleCheck className="h-[1.2em] w-[1.2em] text-[var(--mh-accent)] dark:text-inherit" aria-hidden="true" /> : null}
+                          {on ? (
+                            <CircleCheck className="h-[1.2em] w-[1.2em] text-[var(--mh-accent)]" aria-hidden="true" />
+                          ) : null}
                         </span>
                       </button>
                     );
                   })}
                 </div>
                 <p className="t-small t-sec mt-6">
-                  Tip: the dashboard follows your computer&rsquo;s light or dark setting. You can also press <b>Ctrl</b> and <b>+</b> (or <b>⌘</b> and <b>+</b> on a Mac) to zoom in.
+                  Tip: you can also press <b>Ctrl</b> and <b>+</b> (or <b>⌘</b> and <b>+</b> on a Mac) to zoom in.
                 </p>
               </div>
             ) : tab === "notify" ? (
@@ -1488,25 +2038,19 @@ function SettingsView({ role, size, onSize, userName, userEmail, onSignOut, onTo
               <div>
                 <h2 className="t-title">My Account</h2>
                 <div className="mt-5 flex items-center gap-4">
-                  <Avatar name={userName} tint="#ffe9ac" size={64} />
+                  <Avatar name={userName} size={64} />
                   <div className="min-w-0">
                     <p className="t-head">{userName}</p>
                     {userEmail ? <p className="t-body t-sec break-all">{userEmail}</p> : null}
-                    <p className="t-small t-sec">{role === "admin" ? "Administrator" : "Volunteer"}</p>
+                    <p className="t-small t-sec">{role === "admin" ? "Much Hope Staff" : "Volunteer"}</p>
                   </div>
                 </div>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href={role === "admin" ? "/admin/profile" : "/Profile"} className="mh-btn mh-btn-secondary">
-                    <UserRound aria-hidden="true" />
-                    Edit My Profile
-                  </Link>
-                  {onSignOut ? (
-                    <button type="button" onClick={onSignOut} className="mh-btn mh-btn-quiet">
-                      <LogOut aria-hidden="true" />
-                      Sign Out
-                    </button>
-                  ) : null}
-                </div>
+                {onSignOut ? (
+                  <button type="button" onClick={onSignOut} className="mh-btn mh-btn-secondary mt-6">
+                    <LogOut aria-hidden="true" />
+                    Sign Out
+                  </button>
+                ) : null}
               </div>
             )}
           </div>
@@ -1525,48 +2069,37 @@ interface NavLink {
   href?: string;
 }
 
-function navFor(role: DashboardRole): { label: string; items: NavLink[] }[] {
-  const main: NavLink[] = [
-    { label: "Home", icon: House, view: "home" },
-    { label: "To-Do List", icon: ListChecks, view: "todo" },
-    { label: "Calendar", icon: CalendarDays, view: "calendar" },
-  ];
-  const manage: NavLink[] =
-    role === "admin"
-      ? [
-          { label: "Volunteers", icon: Users, href: "/admin/manage-users" },
-          { label: "Events", icon: HeartHandshake, href: "/Events/Upcoming" },
-          { label: "Donations", icon: HandHeart, href: "/admin/donations" },
-        ]
-      : [
-          { label: "Find a Shift", icon: HeartHandshake, href: "/Events/Upcoming" },
-          { label: "Donate", icon: HandHeart, href: "/Donate" },
-        ];
-  const account: NavLink[] = [
-    { label: "My Profile", icon: UserRound, href: role === "admin" ? "/admin/profile" : "/Profile" },
-    { label: "Settings", icon: Settings, view: "settings" },
-    { label: "Public Website", icon: Globe, href: "/" },
-  ];
-  return [
-    { label: "Dashboard", items: main },
-    { label: role === "admin" ? "Manage" : "Get Involved", items: manage },
-    { label: "Account", items: account },
-  ];
+function navFor(role: DashboardRole): NavLink[] {
+  return role === "admin"
+    ? [
+        { label: "Home", icon: House, view: "home" },
+        { label: "To-Do List", icon: ListChecks, view: "todo" },
+        { label: "Calendar", icon: CalendarDays, view: "calendar" },
+        { label: "Settings", icon: Settings, view: "settings" },
+        { label: "Public Website", icon: Globe, href: "/" },
+      ]
+    : [
+        { label: "Home", icon: House, view: "home" },
+        { label: "Calendar", icon: CalendarDays, view: "calendar" },
+        { label: "Find a Shift", icon: HeartHandshake, href: "/events" },
+        { label: "Donate", icon: HandHeart, href: "/get-involved#give" },
+        { label: "Settings", icon: Settings, view: "settings" },
+        { label: "Public Website", icon: Globe, href: "/" },
+      ];
 }
 
-function NavItem({ n, view, onGo, onDone, variant }: { n: NavLink; view: View; onGo: (v: View) => void; onDone?: () => void; variant: "side" | "sheet" }) {
+function NavItem({ n, view, onGo, onDone }: { n: NavLink; view: View; onGo: (v: View) => void; onDone?: () => void }) {
   const on = !!n.view && n.view === view;
   const Icon = n.icon;
-  const cls =
-    variant === "side"
-      ? `t-label relative flex min-h-[52px] w-full items-center gap-3.5 rounded-2xl px-4 text-left transition-colors ${on ? "bg-white/15 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"}`
-      : `t-label flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl px-4 text-left transition-colors ${on ? "bg-[var(--mh-accent-soft)]" : "hover:bg-[var(--mh-accent-soft)]"}`;
+  const cls = `relative flex min-h-[56px] w-full items-center gap-4 rounded-2xl px-4 text-left text-[calc(18px*var(--s))] leading-tight transition-colors ${
+    on
+      ? "bg-[var(--mh-accent-soft)] font-semibold text-[var(--heading)]"
+      : "font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"
+  }`;
   const inner = (
     <>
-      {variant === "side" && on ? <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-[5px] rounded-r-md bg-[var(--mh-gold)]" /> : null}
-      <Icon className={`h-[1.3em] w-[1.3em] flex-none ${variant === "side" && on ? "text-[var(--mh-gold)]" : ""}`} strokeWidth={2} aria-hidden="true" />
+      <Icon className="h-[1.3em] w-[1.3em] flex-none" strokeWidth={1.75} aria-hidden="true" />
       <span className="min-w-0 flex-1">{n.label}</span>
-      {variant === "sheet" && n.href ? <ChevronRight className="h-5 w-5 flex-none opacity-60" aria-hidden="true" /> : null}
     </>
   );
   if (n.href)
@@ -1590,51 +2123,70 @@ function NavItem({ n, view, onGo, onDone, variant }: { n: NavLink; view: View; o
   );
 }
 
-function Sidebar({ role, view, onGo, onSignOut, nextEvent }: { role: DashboardRole; view: View; onGo: (v: View) => void; onSignOut?: () => void; nextEvent?: string }) {
+function Sidebar({
+  role,
+  view,
+  onGo,
+  onSignOut,
+}: {
+  role: DashboardRole;
+  view: View;
+  onGo: (v: View) => void;
+  onSignOut?: () => void;
+}) {
   return (
-    <aside aria-label="Main menu" className="mh-side mh-scroll hidden h-full w-[calc(272px+((var(--s)-1)*120px))] flex-none flex-col overflow-y-auto rounded-[28px] bg-[var(--mh-side)] px-3 pb-4 pt-6 text-white lg:flex">
-      <div className="px-4">
-        <img src="/white-logo.png" alt="Much Hope" className="h-[56px] w-auto" />
-      </div>
-      {nextEvent ? (
-        <p className="t-small mx-1 mt-5 rounded-2xl bg-white/10 px-4 py-3 text-white/90">
-          <span className="block font-semibold text-[var(--mh-cream)]">Next outreach</span>
-          {nextEvent}
+    <aside
+      aria-label="Main menu"
+      className="mh-scroll sticky top-0 hidden h-[100dvh] w-[calc(280px+((var(--s)-1)*120px))] flex-none flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--side)] lg:flex"
+    >
+      <div className="border-b border-[var(--border)] px-6 pb-5 pt-6">
+        <img src="/color-logo.png" alt="Much Hope" className="h-[52px] w-auto" />
+        <p className="mt-2 text-[calc(14px*var(--s))] font-medium uppercase tracking-[0.14em] text-[var(--mh-gold-text)]">
+          {role === "admin" ? "Staff Dashboard" : "Volunteer Dashboard"}
         </p>
-      ) : null}
-      <div className="mt-6 grid gap-6">
-        {navFor(role).map((g) => (
-          <nav key={g.label} aria-label={g.label}>
-            <p className="t-small px-4 pb-2 font-semibold uppercase tracking-[0.06em] text-white/70">{g.label}</p>
-            <ul className="grid gap-1">
-              {g.items.map((n) => (
-                <li key={n.label}>
-                  <NavItem n={n} view={view} onGo={onGo} variant="side" />
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
       </div>
+      <nav aria-label="Dashboard" className="px-3 pt-5">
+        <ul className="grid gap-1.5">
+          {navFor(role).map((n) => (
+            <li key={n.label}>
+              <NavItem n={n} view={view} onGo={onGo} />
+            </li>
+          ))}
+        </ul>
+      </nav>
       {onSignOut ? (
-        <button type="button" onClick={onSignOut} className="t-label mt-6 flex min-h-[52px] items-center gap-3.5 rounded-2xl px-4 text-white/85 transition-colors hover:bg-white/10 hover:text-white">
-          <LogOut className="h-[1.3em] w-[1.3em]" aria-hidden="true" />
-          Sign Out
-        </button>
+        <div className="mt-auto px-3 pb-5 pt-6">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex min-h-[56px] w-full items-center gap-4 rounded-2xl px-4 text-left text-[calc(18px*var(--s))] font-medium transition-colors hover:bg-[var(--muted)]"
+          >
+            <LogOut className="h-[1.3em] w-[1.3em]" strokeWidth={1.75} aria-hidden="true" />
+            Sign Out
+          </button>
+        </div>
       ) : null}
     </aside>
   );
 }
 
-function TabBar({ role, view, onGo, onSignOut }: { role: DashboardRole; view: View; onGo: (v: View) => void; onSignOut?: () => void }) {
+function TabBar({
+  role,
+  view,
+  onGo,
+  onSignOut,
+}: {
+  role: DashboardRole;
+  view: View;
+  onGo: (v: View) => void;
+  onSignOut?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const main: { v: View; label: string; icon: LucideIcon }[] = [
-    { v: "home", label: "Home", icon: House },
-    { v: "todo", label: "To-Do", icon: ListChecks },
-    { v: "calendar", label: "Calendar", icon: CalendarDays },
-  ];
+  const all = navFor(role);
+  const main = all.filter((n) => n.view && n.view !== "settings");
+  const rest = all.filter((n) => !main.includes(n));
   const moreOn = view === "settings";
 
   useEffect(() => {
@@ -1651,15 +2203,31 @@ function TabBar({ role, view, onGo, onSignOut }: { role: DashboardRole; view: Vi
   }, [open]);
 
   const cell = (on: boolean) =>
-    `relative flex min-h-[64px] w-full flex-col items-center justify-center gap-1 rounded-[20px] text-[calc(15px*var(--s))] font-semibold leading-none transition-colors ${on ? "text-[var(--mh-on-accent)]" : "hover:bg-[var(--mh-accent-soft)]"}`;
-  const pill = <motion.span layoutId="mh-tab-pill" className="absolute inset-0 rounded-[20px] bg-[var(--mh-accent)]" transition={{ type: "spring", bounce: 0, duration: 0.35 }} />;
+    `relative flex min-h-[64px] w-full flex-col items-center justify-center gap-1 rounded-[20px] text-[calc(15px*var(--s))] leading-none transition-colors ${on ? "font-semibold text-[var(--heading)]" : "font-medium hover:bg-[var(--muted)]"}`;
+  const pill = (
+    <motion.span
+      layoutId="mh-tab-pill"
+      className="absolute inset-0 rounded-[20px] bg-[var(--mh-accent-soft)]"
+      transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+    />
+  );
 
   return (
     <div className="lg:hidden">
       <AnimatePresence>
         {open ? (
           <>
-            <motion.button key="scrim" type="button" tabIndex={-1} aria-label="Close menu" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[39] cursor-default bg-[rgb(29_18_51/0.45)]" />
+            <motion.button
+              key="scrim"
+              type="button"
+              tabIndex={-1}
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[39] cursor-default bg-[rgb(29_18_51/0.45)]"
+            />
             <motion.div
               key="sheet"
               ref={sheetRef}
@@ -1670,58 +2238,79 @@ function TabBar({ role, view, onGo, onSignOut }: { role: DashboardRole; view: Vi
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12, transition: { duration: 0.15 } }}
               transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-              className="mh-scroll fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[41] mx-auto max-h-[70vh] max-w-[440px] overflow-y-auto rounded-[26px] bg-[var(--card)] p-3 shadow-[var(--mh-pop)]"
+              className="mh-scroll fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[41] mx-auto max-h-[70vh] max-w-[440px] overflow-y-auto rounded-[24px] bg-[var(--side)] p-3 shadow-[var(--mh-pop)]"
             >
-              <div className="flex items-center justify-between px-2 pb-1">
+              <div className="flex items-center justify-between px-2 pb-2">
                 <p className="t-head">Menu</p>
-                <button type="button" onClick={() => setOpen(false)} className="mh-btn mh-btn-quiet !min-h-[48px] !px-4">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="mh-btn mh-btn-quiet !min-h-[48px] !px-4"
+                >
                   <X aria-hidden="true" />
                   Close
                 </button>
               </div>
-              {navFor(role)
-                .slice(1)
-                .map((g) => (
-                  <nav key={g.label} aria-label={g.label} className="mt-2">
-                    <p className="t-small t-sec px-4 pb-1 pt-2 font-semibold uppercase tracking-[0.06em]">{g.label}</p>
-                    <ul className="grid gap-1">
-                      {g.items.map((n) => (
-                        <li key={n.label}>
-                          <NavItem n={n} view={view} onGo={onGo} onDone={() => setOpen(false)} variant="sheet" />
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
+              <ul className="grid gap-1">
+                {rest.map((n) => (
+                  <li key={n.label}>
+                    <NavItem n={n} view={view} onGo={onGo} onDone={() => setOpen(false)} />
+                  </li>
                 ))}
-              {onSignOut ? (
-                <button type="button" onClick={onSignOut} className="t-label mt-2 flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl px-4 text-left hover:bg-[var(--mh-accent-soft)]">
-                  <LogOut className="h-[1.3em] w-[1.3em]" aria-hidden="true" />
-                  Sign Out
-                </button>
-              ) : null}
+                {onSignOut ? (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="flex min-h-[56px] w-full items-center gap-4 rounded-2xl px-4 text-left text-[calc(18px*var(--s))] font-medium hover:bg-[var(--muted)]"
+                    >
+                      <LogOut className="h-[1.3em] w-[1.3em]" strokeWidth={1.75} aria-hidden="true" />
+                      Sign Out
+                    </button>
+                  </li>
+                ) : null}
+              </ul>
             </motion.div>
           </>
         ) : null}
       </AnimatePresence>
-      <nav aria-label="Main menu" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 pb-[env(safe-area-inset-bottom)]">
-        <ul className="grid w-full max-w-[520px] grid-cols-4 gap-1 rounded-[26px] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_18px_40px_-14px_rgb(45_26_78/0.4)]">
+      <nav
+        aria-label="Main menu"
+        className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul
+          className="grid w-full max-w-[520px] gap-1 rounded-[26px] bg-[var(--side)] p-1.5 shadow-[0_0_0_1px_var(--border),0_18px_40px_-14px_rgb(36_19_74/0.35)]"
+          style={{ gridTemplateColumns: `repeat(${main.length + 1},minmax(0,1fr))` }}
+        >
           {main.map((n) => {
-            const on = n.v === view;
+            const on = n.view === view;
             const Icon = n.icon;
             return (
-              <li key={n.v}>
-                <button type="button" aria-current={on ? "page" : undefined} onClick={() => onGo(n.v)} className={cell(on)}>
+              <li key={n.label}>
+                <button
+                  type="button"
+                  aria-current={on ? "page" : undefined}
+                  onClick={() => n.view && onGo(n.view)}
+                  className={cell(on)}
+                >
                   {on ? pill : null}
-                  <Icon className="relative h-6 w-6" strokeWidth={2} aria-hidden="true" />
-                  <span className="relative">{n.label}</span>
+                  <Icon className="relative h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="relative">{n.label === "To-Do List" ? "To-Do" : n.label}</span>
                 </button>
               </li>
             );
           })}
           <li>
-            <button ref={moreRef} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cell(moreOn)}>
+            <button
+              ref={moreRef}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+              className={cell(moreOn)}
+            >
               {moreOn ? pill : null}
-              <Menu className="relative h-6 w-6" strokeWidth={2} aria-hidden="true" />
+              <Menu className="relative h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
               <span className="relative">Menu</span>
             </button>
           </li>
@@ -1731,7 +2320,19 @@ function TabBar({ role, view, onGo, onSignOut }: { role: DashboardRole; view: Vi
   );
 }
 
-function UpdatesTray({ notes, onRead, onOpen, onClose, anchorRef }: { notes: Notice[]; onRead: () => void; onOpen: (n: Notice) => void; onClose: () => void; anchorRef: RefObject<HTMLButtonElement | null> }) {
+function UpdatesTray({
+  notes,
+  onRead,
+  onOpen,
+  onClose,
+  anchorRef,
+}: {
+  notes: Notice[];
+  onRead: () => void;
+  onOpen: (n: Notice) => void;
+  onClose: () => void;
+  anchorRef: RefObject<HTMLButtonElement | null>;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("button")?.focus();
@@ -1764,15 +2365,26 @@ function UpdatesTray({ notes, onRead, onOpen, onClose, anchorRef }: { notes: Not
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
         <p className="t-head">Updates</p>
-        <button type="button" onClick={onRead} className="t-label min-h-[44px] rounded-xl px-2 underline underline-offset-4">
+        <button
+          type="button"
+          onClick={onRead}
+          className="t-label min-h-[44px] rounded-xl px-2 underline underline-offset-4"
+        >
           Mark All as Read
         </button>
       </div>
       <ul className="grid gap-1">
         {notes.map((n) => (
           <li key={n.id}>
-            <button type="button" onClick={() => onOpen(n)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-[var(--muted)] ${n.unread ? "bg-[var(--mh-accent-soft)]" : ""}`}>
-              <span aria-hidden="true" className={`mt-[0.45em] h-3 w-3 flex-none rounded-full ${n.unread ? "bg-[var(--mh-accent)]" : "bg-transparent"}`} />
+            <button
+              type="button"
+              onClick={() => onOpen(n)}
+              className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-[var(--muted)] ${n.unread ? "bg-[var(--mh-accent-soft)]" : ""}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-[0.45em] h-3 w-3 flex-none rounded-full ${n.unread ? "bg-[var(--mh-accent)]" : "bg-transparent"}`}
+              />
               <span>
                 <span className="t-body block">{n.text}</span>
                 <span className="t-small t-sec block">
@@ -1790,25 +2402,37 @@ function UpdatesTray({ notes, onRead, onOpen, onClose, anchorRef }: { notes: Not
 
 /* --------------------------------------------------------------- component */
 
-export default function MuchHopeDashboard({ userName = "Friend", userEmail, role = "volunteer", onSignOut, sampleData = true, className = "" }: MuchHopeDashboardProps) {
+export default function MuchHopeDashboard({
+  userName = "Friend",
+  userEmail,
+  role = "volunteer",
+  onSignOut,
+  sampleData = true,
+  className = "",
+}: MuchHopeDashboardProps) {
   const [today] = useState(noon);
   const [view, setView] = useState<View>("home");
   const [size, setSize] = useState<TextSize>(1);
-  const [query, setQuery] = useState("");
-  const [events, setEvents] = useState<CalEvent[]>(SEED_EVENTS);
-  const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
-  const [signups, setSignups] = useState<Signup[]>(SEED_SIGNUPS);
+  const [events, setEvents] = useState<CalEvent[]>(() => buildEvents(today));
+  const [mine, setMine] = useState<string[]>(MY_SHIFTS);
+  const [tasks, setTasks] = useState<Task[]>(() => buildTasks(today));
+  const [signups] = useState<Signup[]>(SEED_SIGNUPS);
+  const [supplies, setSupplies] = useState<Supply[]>(SEED_SUPPLIES);
+  const [donations, setDonations] = useState<Donation[]>(SEED_DONATIONS);
+  const [pledges] = useState<Pledge[]>(() => [
+    { id: "p1", what: "pairs of men's socks", qty: 20, dropped: false },
+    { id: "p2", what: "hand-knit scarves", qty: 10, dropped: true },
+    { id: "p3", what: "gift for a child (girl, age 7)", qty: 1, dropped: false },
+  ]);
   const [selected, setSelected] = useState(() => iso(today));
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null);
-  const [notes, setNotes] = useState<Notice[]>(NOTICES);
+  const [notes, setNotes] = useState<Notice[]>(NOTICES[role]);
   const [tray, setTray] = useState(false);
   const bellRef = useRef<HTMLButtonElement | null>(null);
-  const mainRef = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
 
   const firstName = userName.trim().split(/\s+/)[0] || "Friend";
-  const q = query.trim().toLowerCase();
   const unread = notes.filter((n) => n.unread).length;
 
   useEffect(() => {
@@ -1831,7 +2455,6 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
   const go = (v: View) => {
     setTray(false);
     setView(v);
-    mainRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   };
 
@@ -1850,44 +2473,93 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
     say(`Text size set to ${s === 1 ? "Standard" : s === 2 ? "Large" : "Largest"}.`);
   };
 
-  const moveTask = (id: string, to: Status) => {
-    const t = tasks.find((x) => x.id === id);
-    setTasks((ts) => ts.map((x) => (x.id === id ? { ...x, status: to } : x)));
-    if (t) say(to === "done" ? `Well done! “${t.title}” is finished.` : to === "doing" ? `“${t.title}” moved to In Progress.` : `“${t.title}” moved back to To Do.`);
+  const signUp = (e: CalEvent) => {
+    if (mine.includes(e.id)) return;
+    setMine((m) => [...m, e.id]);
+    setEvents((es) => es.map((x) => (x.id === e.id ? { ...x, filled: x.filled + 1 } : x)));
+    say(`You are signed up for ${e.title} on ${fmtDow.format(dayOffset(today, e.d))}. Thank you!`);
   };
 
-  const upcomingTitles = events
-    .filter((e) => e.d >= 0 && e.needed > 0)
-    .sort((a, b) => a.d - b.d)
-    .map((e) => e.title)
-    .filter((t, i, a) => a.indexOf(t) === i);
+  const cancel = (e: CalEvent) => {
+    setMine((m) => m.filter((id) => id !== e.id));
+    setEvents((es) => es.map((x) => (x.id === e.id ? { ...x, filled: Math.max(0, x.filled - 1) } : x)));
+    say(`Thanks for telling us. Your spot at ${e.title} is open for someone else.`);
+  };
+
+  const toggleTask = (id: string) => {
+    const t = tasks.find((x) => x.id === id);
+    setTasks((ts) => ts.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+    if (t) say(t.done ? `“${t.title}” is back on the list.` : `Well done! “${t.title}” is finished.`);
+  };
 
   const dialogs: Record<DialogKind, { title: string; submit: string; fields: Field[] }> = {
     event: {
       title: "Add an Event",
       submit: "Add Event",
       fields: [
-        { name: "title", label: "Event name", type: "text", value: "", required: true, hint: "For example: Saturday Food Outreach" },
-        { name: "date", label: "Date", type: "date", value: iso(dayOffset(today, 7)), min: iso(today), required: true },
+        {
+          name: "title",
+          label: "Event name",
+          type: "text",
+          value: "",
+          required: true,
+          hint: "For example: Hot Meal at St. James Park",
+        },
+        {
+          name: "date",
+          label: "Date",
+          type: "date",
+          value: iso(dayOffset(today, untilDow(today, 6) + 14)),
+          min: iso(today),
+          required: true,
+        },
         { name: "from", label: "Start time", type: "time", value: "09:00", required: true },
-        { name: "place", label: "Location", type: "text", value: "St. James Park, San Jose", required: true },
+        { name: "place", label: "Location", type: "text", value: ST_JAMES.place, required: true },
+        { name: "needed", label: "Volunteers needed", type: "number", value: "16", min: "1", required: true },
       ],
     },
-    volunteer: {
-      title: "Add a Volunteer",
-      submit: "Add Volunteer",
+    donation: {
+      title: "Log a Donation",
+      submit: "Log Donation",
       fields: [
-        { name: "name", label: "Full name", type: "text", value: "", required: true },
-        { name: "event", label: "Event they will help at", type: "select", value: "Not decided yet", options: ["Not decided yet", ...upcomingTitles] },
+        {
+          name: "from",
+          label: "Who gave it?",
+          type: "text",
+          value: "",
+          required: true,
+          hint: "A first name and last initial, or a group name",
+        },
+        {
+          name: "what",
+          label: "What was given?",
+          type: "select",
+          value: supplies[0].item,
+          options: supplies.map((s) => s.item),
+        },
+        { name: "qty", label: "How many?", type: "number", value: "", min: "1", required: true },
       ],
     },
     task: {
       title: "Add a Job",
       submit: "Add Job",
       fields: [
-        { name: "title", label: "What needs doing?", type: "text", value: "", required: true, hint: "For example: Buy paper plates" },
-        { name: "cat", label: "Type of job", type: "select", value: "Food", options: CATEGORIES },
-        { name: "urgent", label: "How soon?", type: "select", value: "This week", options: ["This week", "Urgent (in the next day or two)"] },
+        {
+          name: "title",
+          label: "What needs doing?",
+          type: "text",
+          value: "",
+          required: true,
+          hint: "For example: Buy paper plates for Saturday",
+        },
+        { name: "who", label: "Who will do it?", type: "select", value: "You", options: ["You", ...NAMES.slice(0, 8)] },
+        {
+          name: "due",
+          label: "When is it due?",
+          type: "select",
+          value: "This week",
+          options: ["Tomorrow", "This week", "Next week"],
+        },
       ],
     },
   };
@@ -1896,60 +2568,63 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
     setDialog(null);
     if (kind === "event") {
       const title = v.title.trim().slice(0, 80);
-      const d = Math.max(0, daysBetween(today, parseIso(v.date || iso(dayOffset(today, 7)))));
+      const d = Math.max(0, daysBetween(today, parseIso(v.date || iso(today))));
       const [h, m] = (v.from || "09:00").split(":").map(Number);
       const to = `${String(Math.min(23, h + 3)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-      setEvents((es) => [...es, { id: `e${Date.now()}`, d, from: v.from || "09:00", to, title, kind: "outreach", place: v.place.trim() || "To be decided", filled: 0, needed: 20 }]);
+      const needed = Math.max(1, Math.min(200, Math.round(Number(v.needed) || 16)));
+      setEvents((es) =>
+        [
+          ...es,
+          {
+            id: `e${Date.now()}`,
+            d,
+            from: v.from || "09:00",
+            to,
+            title,
+            kind: "outreach" as Kind,
+            place: v.place.trim() || "To be decided",
+            filled: 0,
+            needed,
+            bring: ["Closed-toe shoes"],
+          },
+        ].sort((a, b) => a.d - b.d || a.from.localeCompare(b.from)),
+      );
       say(`“${title}” was added to the calendar.`);
-    } else if (kind === "volunteer") {
-      const name = v.name.trim().slice(0, 60);
-      const ev = events.find((e) => e.title === v.event && e.d >= 0);
-      setSignups((s) => [{ id: `s${Date.now()}`, name, tint: TINTS[s.length % TINTS.length], eventId: ev?.id ?? "", state: ev ? "signed" : "needs" }, ...s]);
-      if (ev) setEvents((es) => es.map((e) => (e.id === ev.id ? { ...e, filled: e.filled + 1 } : e)));
-      say(`${name} was added${ev ? ` to ${ev.title}` : ""}.`);
+    } else if (kind === "donation") {
+      const from = v.from.trim().slice(0, 60);
+      const qty = Math.max(1, Math.min(10000, Math.round(Number(v.qty) || 1)));
+      setDonations((ds) => [{ id: `d${Date.now()}`, when: "Just now", from, what: v.what, qty }, ...ds].slice(0, 6));
+      setSupplies((ss) => ss.map((s) => (s.item === v.what ? { ...s, have: s.have + qty } : s)));
+      say(`Logged ${qty} ${v.what.toLowerCase()} from ${from.replace(/\.$/, "")}. Thank you!`);
     } else {
       const title = v.title.trim().slice(0, 80);
-      setTasks((ts) => [{ id: `t${Date.now()}`, title, cat: (CATEGORIES.indexOf(v.cat as Category) >= 0 ? v.cat : "Office") as Category, urgent: v.urgent.indexOf("Urgent") === 0, status: "todo", due: v.urgent.indexOf("Urgent") === 0 ? 2 : 7, who: [ME] }, ...ts]);
-      say(`“${title}” was added to your to-do list.`);
+      const due = v.due === "Tomorrow" ? 1 : v.due === "Next week" ? 9 : 5;
+      setTasks((ts) => [{ id: `t${Date.now()}`, title, due, who: v.who || "You", done: false }, ...ts]);
+      say(`“${title}” was added to the to-do list.`);
       if (view !== "todo") go("todo");
     }
   };
 
-  const nextOutreach = events.filter((e) => e.d >= 0 && e.kind === "outreach").sort((a, b) => a.d - b.d)[0];
-  const nextLabel = nextOutreach ? `${whenLabel(nextOutreach.d, dayOffset(today, nextOutreach.d))} at ${time12(nextOutreach.from)}` : undefined;
+  // The volunteer view has no to-do list.
+  const shown: View = role === "volunteer" && view === "todo" ? "home" : view;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className={`mh-root w-full ${className}`} data-size={size}>
         <style>{STYLE}</style>
-        <a href="#mh-main" className="t-label sr-only z-[80] rounded-xl bg-[var(--card)] px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        <a
+          href="#mh-main"
+          className="t-label sr-only z-[80] rounded-xl bg-[var(--card)] px-4 py-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
           Skip to main content
         </a>
-        <div className="mx-auto flex min-h-[100dvh] w-full max-w-[1680px] gap-4 p-3 sm:p-4 lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
-          <Sidebar role={role} view={view} onGo={go} onSignOut={onSignOut} nextEvent={nextLabel} />
+        <div className="flex min-h-[100dvh] w-full">
+          <Sidebar role={role} view={shown} onGo={go} onSignOut={onSignOut} />
 
-          <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4 lg:min-h-0">
-            <header className="relative z-30 flex flex-wrap items-center gap-3 rounded-[24px] bg-[var(--card)] p-3 shadow-[var(--mh-shadow)] sm:px-4">
-              <img src="/color-logo.png" alt="Much Hope" className="h-12 w-auto lg:hidden" />
-              <form role="search" className="relative order-last w-full min-w-0 sm:order-none sm:w-auto sm:max-w-[420px] sm:flex-1" onSubmit={(e) => e.preventDefault()}>
-                <label htmlFor="mh-search" className="sr-only">
-                  Search events, jobs and volunteers
-                </label>
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-[var(--muted-foreground)]" aria-hidden="true" />
-                <input
-                  id="mh-search"
-                  type="search"
-                  autoComplete="off"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setQuery("");
-                  }}
-                  placeholder="Search"
-                  className="mh-input !rounded-full !pl-14 placeholder:text-[var(--muted-foreground)]"
-                />
-              </form>
-              <p className="t-body t-sec hidden xl:block">{fmtToday.format(today)}</p>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="relative z-30 mx-auto flex w-full max-w-[1320px] items-center gap-3 px-4 pt-4 sm:px-6 lg:px-10 lg:pt-6">
+              <img src="/color-logo.png" alt="Much Hope" className="h-11 w-auto lg:hidden" />
+              <p className="t-body t-sec hidden lg:block">{fmtToday.format(today)}</p>
               <div className="ml-auto flex items-center gap-2">
                 <div className="sm:relative">
                   <button
@@ -1958,12 +2633,12 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
                     onClick={() => setTray((o) => !o)}
                     aria-expanded={tray}
                     aria-haspopup="dialog"
-                    className="mh-btn mh-btn-quiet relative !px-4"
+                    className="mh-btn mh-btn-secondary relative !px-4"
                   >
                     <Bell aria-hidden="true" />
                     <span>Updates</span>
                     {unread ? (
-                      <span className="grid min-w-[1.6em] place-items-center rounded-full bg-[var(--mh-gold)] px-1.5 text-[calc(15px*var(--s))] font-bold leading-[1.6em] text-[#212121]">
+                      <span className="grid min-w-[1.6em] place-items-center rounded-full bg-[var(--mh-gold)] px-1.5 text-[calc(15px*var(--s))] font-semibold leading-[1.6em] text-[#1f1a2b]">
                         {unread}
                         <span className="sr-only"> new</span>
                       </span>
@@ -1984,8 +2659,13 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
                     ) : null}
                   </AnimatePresence>
                 </div>
-                <button type="button" onClick={() => go("settings")} className="hidden items-center gap-3 rounded-full py-1 pl-1 pr-3 hover:bg-[var(--mh-accent-soft)] sm:flex" aria-label={`Settings for ${userName}`}>
-                  <Avatar name={userName} tint="#ffe9ac" size={46} />
+                <button
+                  type="button"
+                  onClick={() => go("settings")}
+                  className="hidden items-center gap-3 rounded-full py-1 pl-1 pr-3 hover:bg-[var(--mh-accent-soft)] sm:flex"
+                  aria-label={`Settings for ${userName}`}
+                >
+                  <Avatar name={userName} size={46} />
                   <span className="t-label hidden max-w-[180px] truncate md:block">{firstName}</span>
                 </button>
               </div>
@@ -1993,23 +2673,53 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
 
             <main
               id="mh-main"
-              ref={(el) => {
-                mainRef.current = el;
-              }}
               tabIndex={-1}
-              aria-labelledby={`mh-h-${view}`}
-              className="mh-scroll min-w-0 flex-1 pb-32 outline-none lg:min-h-0 lg:overflow-y-auto lg:pb-6 lg:pr-1"
+              aria-labelledby={`mh-h-${shown}`}
+              className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-32 pt-6 outline-none sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
             >
               <AnimatePresence mode="wait" initial={!reduce}>
-                <motion.div key={view} variants={viewV} initial="hidden" animate="show" exit="exit" className="px-1 pt-3 sm:px-2">
-                  {view === "home" ? (
-                    <HomeView role={role} firstName={firstName} q={q} today={today} events={events} signups={signups} tasks={tasks} sampleData={sampleData} onDialog={setDialog} onOpenDate={openDate} />
-                  ) : view === "todo" ? (
-                    <TodoView q={q} tasks={tasks} onMove={moveTask} onDialog={setDialog} />
-                  ) : view === "calendar" ? (
-                    <CalendarView q={q} today={today} events={events} selected={selected} setSelected={setSelected} role={role} />
+                <motion.div key={shown} variants={viewV} initial="hidden" animate="show" exit="exit">
+                  {shown === "home" ? (
+                    <HomeView
+                      role={role}
+                      firstName={firstName}
+                      today={today}
+                      events={events}
+                      mine={mine}
+                      signups={signups}
+                      tasks={tasks}
+                      supplies={supplies}
+                      donations={donations}
+                      pledges={pledges}
+                      sampleData={sampleData}
+                      onDialog={setDialog}
+                      onOpenDate={openDate}
+                      onGo={go}
+                      onSignUp={signUp}
+                      onCancel={cancel}
+                    />
+                  ) : shown === "todo" ? (
+                    <TodoView tasks={tasks} onToggle={toggleTask} onDialog={setDialog} />
+                  ) : shown === "calendar" ? (
+                    <CalendarView
+                      today={today}
+                      events={events}
+                      mine={role === "volunteer" ? mine : []}
+                      selected={selected}
+                      setSelected={setSelected}
+                      role={role}
+                      onSignUp={signUp}
+                    />
                   ) : (
-                    <SettingsView role={role} size={size} onSize={changeSize} userName={userName} userEmail={userEmail} onSignOut={onSignOut} onToast={say} />
+                    <SettingsView
+                      role={role}
+                      size={size}
+                      onSize={changeSize}
+                      userName={userName}
+                      userEmail={userEmail}
+                      onSignOut={onSignOut}
+                      onToast={say}
+                    />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -2017,13 +2727,25 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
           </div>
         </div>
 
-        <TabBar role={role} view={view} onGo={go} onSignOut={onSignOut} />
+        <TabBar role={role} view={shown} onGo={go} onSignOut={onSignOut} />
 
         <AnimatePresence>
-          {dialog ? <Dialog key={dialog} title={dialogs[dialog].title} submit={dialogs[dialog].submit} fields={dialogs[dialog].fields} onClose={() => setDialog(null)} onSubmit={(v) => submit(dialog, v)} /> : null}
+          {dialog ? (
+            <Dialog
+              key={dialog}
+              title={dialogs[dialog].title}
+              submit={dialogs[dialog].submit}
+              fields={dialogs[dialog].fields}
+              onClose={() => setDialog(null)}
+              onSubmit={(v) => submit(dialog, v)}
+            />
+          ) : null}
         </AnimatePresence>
 
-        <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[100px] z-[70] flex justify-center px-4 lg:bottom-8">
+        <div
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-0 bottom-[100px] z-[70] flex justify-center px-4 lg:bottom-8"
+        >
           <AnimatePresence>
             {toast ? (
               <motion.div
@@ -2032,11 +2754,15 @@ export default function MuchHopeDashboard({ userName = "Friend", userEmail, role
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8, transition: { duration: 0.2 } }}
                 transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                className="mh-on-purple pointer-events-auto flex max-w-[640px] items-center gap-3 rounded-[20px] bg-[#2d1a4e] py-2 pl-5 pr-2 text-white shadow-[0_18px_44px_-14px_rgb(29_18_51/0.7)]"
+                className="mh-on-purple pointer-events-auto flex max-w-[640px] items-center gap-3 rounded-[20px] bg-[#24134a] py-2 pl-5 pr-2 text-white shadow-[0_18px_44px_-14px_rgb(29_18_51/0.7)]"
               >
                 <CircleCheck className="h-6 w-6 flex-none text-[var(--mh-gold)]" aria-hidden="true" />
                 <p className="t-body flex-1 py-2">{toast.msg}</p>
-                <button type="button" onClick={() => setToast(null)} className="t-label min-h-[48px] flex-none rounded-2xl px-4 hover:bg-white/10">
+                <button
+                  type="button"
+                  onClick={() => setToast(null)}
+                  className="t-label min-h-[48px] flex-none rounded-2xl px-4 hover:bg-white/10"
+                >
                   OK
                 </button>
               </motion.div>
