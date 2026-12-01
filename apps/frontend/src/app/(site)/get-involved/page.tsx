@@ -11,7 +11,7 @@ import { LinkedText } from "@/components/site/LinkedText";
 export const metadata: Metadata = {
   title: "Get Involved · Much Hope",
   description:
-    "Volunteer at an outreach, bring supplies, or give money. Every bit reaches a neighbor in need in San Jose.",
+    "Volunteer at an outreach, bring supplies, or donate. Every bit reaches a neighbor in need in San Jose.",
 };
 
 /** Paint a photo slot, or a plain grey panel while a photo is still missing. */

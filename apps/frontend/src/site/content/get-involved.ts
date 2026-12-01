@@ -18,7 +18,7 @@ export const getInvolved = {
     jumps: [
       { label: "Volunteer", href: "#volunteer" },
       { label: "Bring Supplies", href: "#supplies" },
-      { label: "Give Money", href: "#give" },
+      { label: "Donate", href: "#give" },
     ],
     image: "",
     video: "/site/video/hero-sunset.mp4",
@@ -64,12 +64,12 @@ export const getInvolved = {
   },
 
   give: {
-    heading: "Give Money",
+    heading: "Donate",
     lead: "Our volunteers buy supplies with their own money. Your gift buys food, clothing, and hygiene supplies.",
     card: {
       title: "By Card",
       body: "Pay securely on the Altos Christian Foundation website.",
-      cta: { label: "Give Online", href: site.giveUrl },
+      cta: { label: "Donate Online", href: site.giveUrl },
     },
     check: {
       title: "By Check",

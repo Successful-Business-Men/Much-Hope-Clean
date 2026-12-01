@@ -175,7 +175,7 @@ export const home = {
           "Yes. Food donations and home-cooked dishes help at our shelter dinners and holiday meals. [HOW TO ARRANGE A FOOD DONATION, AND ANY FOOD SAFETY RULES]",
       },
       {
-        question: "How Do I Give Money?",
+        question: "How Do I Donate?",
         answer:
           "Give by card on the Altos Christian Foundation website, or mail a check made out to Much Hope to 625 Magdalena Avenue, Los Altos, CA 94024.",
       },

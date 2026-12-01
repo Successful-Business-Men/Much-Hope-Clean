@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
+import { CircleUserRound } from "lucide-react";
 import { nav, routes, site } from "@/site/config";
 
 /**
@@ -105,8 +106,13 @@ function HeaderBar({ account }: { account: Account | null }) {
               Volunteer with Us
             </Link>
             {account ? (
-              <Link href={account.href} className="p-btn p-btn-outline hidden sm:inline-flex">
-                {account.label}
+              <Link
+                href={account.href}
+                aria-label={account.label}
+                title={account.label}
+                className="site-account hidden sm:block"
+              >
+                <Image src="/site/photos/poinsettias.webp" alt="" width={112} height={112} />
               </Link>
             ) : null}
             <button
@@ -140,7 +146,7 @@ function HeaderBar({ account }: { account: Account | null }) {
             className="mt-2 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-[28px] border border-cream-300 bg-cream-50 p-4 shadow-lift md:hidden [@media(max-height:500px)]:block!"
           >
             <ul>
-              {[...nav, { label: "Donate", href: routes.give }, ...(account ? [account] : [])].map((item) => (
+              {[...nav, { label: "Donate", href: routes.give }].map((item) => (
                 <li key={item.label} className="border-b border-cream-300 last:border-b-0">
                   <Link
                     href={item.href}
@@ -166,10 +172,19 @@ function HeaderBar({ account }: { account: Account | null }) {
                 </li>
               ))}
             </ul>
-            {/* The same main action the desktop header always shows. */}
-            <Link href={routes.events} className="p-btn p-btn-primary mt-3 w-full">
-              Volunteer with Us
-            </Link>
+            {/* The two actions, side by side: signing in, and the main action
+                the desktop header always shows. */}
+            <div className={`mt-3 grid gap-2 ${account ? "grid-cols-2" : ""}`}>
+              {account ? (
+                <Link href={account.href} className="p-btn p-btn-outline w-full">
+                  <CircleUserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  {account.label}
+                </Link>
+              ) : null}
+              <Link href={routes.events} className="p-btn p-btn-primary w-full">
+                Volunteer with Us
+              </Link>
+            </div>
           </nav>
         ) : null}
       </div>
