@@ -1066,7 +1066,10 @@
   border: 0;
   background: none;
   cursor: pointer;
-  padding-inline: 0.5rem;
+  /* Every program gets the same width, so the photos sit evenly spaced
+     whatever the length of their names (Elia 12/1). */
+  width: 8rem;
+  padding-inline: 0;
 }
 .mh-inner .pc-thumb-img {
   display: block;
@@ -1128,6 +1131,10 @@
     border: 1px solid var(--color-line-strong);
     border-radius: 14px;
     background: var(--paper-hi);
+  }
+  /* An odd one out at the end spans the row instead of sitting alone. */
+  .mh-inner .pc-thumb:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .mh-inner .pc-thumb-img {
     display: none;

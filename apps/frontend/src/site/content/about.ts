@@ -45,12 +45,6 @@ export const about = {
         image: "/site/photos/school-supplies.webp",
       },
       {
-        name: "Thanksgiving and Christmas",
-        title: "At local shelters",
-        description: "Hygiene kits, a special dinner, carols by candlelight, and gifts for kids.",
-        image: "/site/photos/gift-bags.webp",
-      },
-      {
         name: "Mother's Day",
         title: "For moms at the shelter",
         description: "A BBQ, crafts, games, singing, and a time to honor hardworking moms.",
