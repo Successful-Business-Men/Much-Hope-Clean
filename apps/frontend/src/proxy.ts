@@ -20,6 +20,8 @@ const isPublicRoute = createRouteMatcher([
   "/Events(.*)",
   "/api/events(.*)",
   "/api/contact",
+  "/demo",
+  "/demo-dashboard",
 ]);
 
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)", "/auth/login(.*)", "/auth/signup(.*)"]);

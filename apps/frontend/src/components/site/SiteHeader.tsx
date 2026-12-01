@@ -19,15 +19,16 @@ import { nav, routes, site } from "@/site/config";
 type Account = { label: string; href: string };
 
 // Empty on deployments without Clerk keys (see next.config.js): accounts are
-// switched off there, so the header shows no Log in button.
+// switched off there, so Sign In goes to the demo sign-in instead.
 const accountsEnabled = Boolean(process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED);
 
 export default function SiteHeader() {
   const { isLoaded, isSignedIn, sessionClaims } = useAuth();
   const role = sessionClaims?.metadata?.role as string | undefined;
   const isAdmin = role === "admin" || role === "mainadmin";
+  // Without real accounts, Sign In opens the demo sign-in and sample dashboard.
   const account: Account | null = !accountsEnabled
-    ? null
+    ? { label: "Sign In", href: "/demo" }
     : isLoaded && isSignedIn
       ? { label: "My Account", href: isAdmin ? routes.admin : routes.profile }
       : { label: "Log In", href: routes.login };
