@@ -71,7 +71,7 @@ export const home = {
     items: [
       {
         title: "Volunteer",
-        body: "Cook, pack, serve, or sing. Pick a shift that fits your week.",
+        body: "Cook, pack, serve, or sing. Everyone is welcome, so pick a shift that fits your week.",
         cta: { label: "Find an Event", href: routes.events },
         image: "/site/photos/sandwich-making.webp",
       },
@@ -83,7 +83,7 @@ export const home = {
       },
       {
         title: "Donate",
-        body: "Donate online or by check, and help us buy supplies for more people.",
+        body: "Donate online or by check. Every gift, big or small, helps us reach more neighbors.",
         cta: { label: "See Ways to Donate", href: routes.give },
         image: "/site/photos/shelter-delivery-cart.webp",
       },
@@ -180,7 +180,7 @@ export const home = {
           "Donate by card on the Altos Christian Foundation website, or mail a check made out to Much Hope to 625 Magdalena Avenue, Los Altos, CA 94024.",
       },
       {
-        question: "Where Does My Money Go?",
+        question: "Where Does My Gift Go?",
         answer:
           "Our small team buys supplies with its own money. Your gift helps buy food, clothing, and hygiene supplies, so we can reach more people.",
       },

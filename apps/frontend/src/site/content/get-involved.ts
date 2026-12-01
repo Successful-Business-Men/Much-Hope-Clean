@@ -13,7 +13,7 @@ import { routes, site } from "@/site/config";
 export const getInvolved = {
   hero: {
     title: "Get Involved",
-    lead: "Every hour, blanket, and dollar reaches a neighbor in need.",
+    lead: "Every hour, blanket, and gift reaches a neighbor in need.",
     // Jump links to the three sections below.
     jumps: [
       { label: "Volunteer", href: "#volunteer" },
@@ -48,7 +48,7 @@ export const getInvolved = {
       {
         image: "/site/photos/shelter-painting.webp",
         title: "Groups and Schools",
-        body: "Churches, schools, and companies have painted a shelter and filled backpacks with us. Bring yours.",
+        body: "Churches, schools, and companies have painted a shelter and filled backpacks with us. We would love to welcome yours.",
         link: { label: "Plan a Group Day", href: routes.contact },
       },
     ],
@@ -56,7 +56,7 @@ export const getInvolved = {
 
   supplies: {
     heading: "Bring Supplies",
-    lead: "Bring any of these to an outreach and hand them to a volunteer.",
+    lead: "Bring any of these to an outreach, and a volunteer will gladly take them from you.",
     // One sentence that says where and when, linking to the dates.
     where: { text: "Dates and places are on the", link: { label: "Events page", href: routes.events } },
     needed: ["Blankets", "Tarps", "Coats", "Beanies", "New Socks", "Toiletries"],
@@ -65,15 +65,15 @@ export const getInvolved = {
 
   give: {
     heading: "Donate",
-    lead: "Our volunteers buy supplies with their own money. Your gift buys food, clothing, and hygiene supplies.",
+    lead: "Thank you for thinking of us. Our volunteers buy supplies with their own money, so every gift brings food, clothing, and hygiene supplies to more neighbors.",
     card: {
       title: "By Card",
-      body: "Pay securely on the Altos Christian Foundation website.",
+      body: "Donate safely through the Altos Christian Foundation website.",
       cta: { label: "Donate Online", href: site.giveUrl },
     },
     check: {
       title: "By Check",
-      body: "Make it payable to Much Hope and mail it to:",
+      body: "Please make it out to Much Hope and mail it to:",
       address: ["Much Hope", "625 Magdalena Avenue", "Los Altos, CA 94024"],
     },
     // Left empty until the team confirms whether gifts are tax deductible.
@@ -81,7 +81,7 @@ export const getInvolved = {
   },
 
   questions: {
-    title: "Have a question first?",
-    cta: { label: "Contact Us", href: routes.contact },
+    title: "Have a Question? We Are Happy to Help",
+    cta: { label: "Send Us a Note", href: routes.contact },
   },
 };

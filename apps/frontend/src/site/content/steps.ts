@@ -8,7 +8,7 @@ export const volunteerSteps = [
     body: "Sign up with your name, email, and phone so we can reach you.",
   },
   { title: "Pick an Event", body: "Browse our upcoming outreaches and choose a day." },
-  { title: "Choose a Shift", body: "Select the time that works for you." },
+  { title: "Choose a Shift", body: "Pick the time that works best for you." },
   {
     title: "Show Up and Serve",
     body: "Come on the day, and we will show you what to do.",
