@@ -24,14 +24,6 @@
   justify-content: center;
   gap: 0.75rem;
 }
-@media (max-width: 519px) {
-  .gi .gi-jumps {
-    flex-direction: column;
-    align-items: stretch;
-    max-width: 18rem;
-    margin-inline: auto;
-  }
-}
 
 /* ---- ways to volunteer: Home's stacking cards, then one action ---- */
 .gi .gi-role-link {
@@ -47,7 +39,7 @@
 }
 .gi .gi-volunteer-after {
   background: var(--color-cream-100);
-  padding-bottom: clamp(3rem, 8vh, 5rem);
+  height: var(--band);
 }
 .gi .gi-volunteer-foot {
   display: flex;

@@ -6,7 +6,6 @@ import SignsHeadSync from "@/components/site/SignsHeadSync";
 import { getInvolved as c } from "@/site/content/get-involved";
 import { known, withoutPlaceholders } from "@/site/placeholder";
 import "@/styles/get-involved.css";
-import { LinkedText } from "@/components/site/LinkedText";
 
 export const metadata: Metadata = {
   title: "Get Involved · Much Hope",
@@ -79,17 +78,8 @@ export default function GetInvolvedPage() {
           </div>
         ))}
       </div>
-      {/* Outside the stack, so the last pinned card never slides over it. */}
-      <div className="gi-volunteer-after">
-        <div className="p-wrap gi-volunteer-foot">
-          <p className="gi-volunteer-lead">
-            <LinkedText text={c.volunteer.lead} />
-          </p>
-          <Link className="p-btn p-btn-primary" href={c.volunteer.cta.href}>
-            {c.volunteer.cta.label}
-          </Link>
-        </div>
-      </div>
+      {/* Room after the stack, so the last pinned card never slides over the next band. */}
+      <div className="gi-volunteer-after" aria-hidden="true" />
 
       {/* ============ BRING SUPPLIES: Home's large card ============ */}
       <section id="supplies" className="gi-supplies" aria-labelledby="gi-sup-h">

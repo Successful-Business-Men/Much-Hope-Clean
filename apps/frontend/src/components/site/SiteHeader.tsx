@@ -140,6 +140,15 @@ function HeaderBar({ account }: { account: Account | null }) {
         </div>
 
         {open ? (
+          // Dims the page behind the open menu, so nothing peeks out under
+          // the panel. Tapping it closes the menu.
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 -z-10 bg-plum-950/35 backdrop-blur-[2px] md:hidden [@media(max-height:500px)]:block!"
+          />
+        ) : null}
+        {open ? (
           <nav
             id="site-mobile-nav"
             aria-label="Menu"
@@ -155,10 +164,8 @@ function HeaderBar({ account }: { account: Account | null }) {
                       isCurrent(item.href) ? "bg-plum-100" : ""
                     }`}
                   >
-                    {/* The page you are on: a soft wash and the same gold line the desktop menu uses. */}
-                    <span className={isCurrent(item.href) ? "border-b-2 border-gold-500 pb-0.5" : undefined}>
-                      {item.label}
-                    </span>
+                    {/* The page you are on gets one marker only: the soft wash. */}
+                    <span>{item.label}</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path
                         d="M9 6l6 6-6 6"
@@ -176,13 +183,14 @@ function HeaderBar({ account }: { account: Account | null }) {
                 the desktop header always shows. */}
             <div className={`mt-3 grid gap-2 ${account ? "grid-cols-2" : ""}`}>
               {account ? (
-                <Link href={account.href} className="p-btn p-btn-outline w-full">
+                <Link href={account.href} className="p-btn p-btn-outline w-full whitespace-nowrap">
                   <CircleUserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                   {account.label}
                 </Link>
               ) : null}
-              <Link href={routes.events} className="p-btn p-btn-primary w-full">
-                Volunteer with Us
+              {/* Short label so both buttons stay one slim line on phones. */}
+              <Link href={routes.events} className="p-btn p-btn-primary w-full whitespace-nowrap">
+                Volunteer
               </Link>
             </div>
           </nav>

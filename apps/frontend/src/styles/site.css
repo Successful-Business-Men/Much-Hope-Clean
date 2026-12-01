@@ -91,7 +91,7 @@
   --btn-lh: 1.45;
   --btn-min-h: 2.75rem;
 
-  --band: clamp(3.5rem, 9vh, 6rem);
+  --band: clamp(2.5rem, 6vh, 4.5rem);
 
   /*
    * One type scale. Small and micro text are 16 and 14px so labels stay easy for older visitors to read. Use these tokens and
@@ -267,6 +267,8 @@ html[data-input="pointer"] .mh :focus-visible {
     font-weight: var(--btn-weight);
     line-height: var(--btn-lh);
     text-decoration: none;
+    /* Every button is one line, so they all share the same height (Elia 12/1). */
+    white-space: nowrap;
     transition:
       background-color 0.2s ease,
       color 0.2s ease,
@@ -2264,8 +2266,9 @@ html.lenis {
    "Sign In" is its accessible name and tooltip. */
 .mh .site-account {
   flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
+  /* Same height as the buttons beside it. */
+  width: 2.9375rem;
+  height: 2.9375rem;
   border-radius: 999px;
   overflow: hidden;
   border: 3px solid var(--color-gold-300);

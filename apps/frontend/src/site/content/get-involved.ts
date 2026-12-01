@@ -14,10 +14,9 @@ export const getInvolved = {
   hero: {
     title: "Get Involved",
     lead: "Every hour, blanket, and gift reaches a neighbor in need.",
-    // Jump links to the three sections below.
+    // Two jump links at most (Elia 12/1): volunteering and donating.
     jumps: [
       { label: "Volunteer", href: "#volunteer" },
-      { label: "Bring Supplies", href: "#supplies" },
       { label: "Donate", href: "#give" },
     ],
     image: "",
@@ -26,8 +25,6 @@ export const getInvolved = {
 
   volunteer: {
     heading: "Volunteer at an Outreach",
-    lead: "No experience needed. Pick a shift on the Events page, and we will show you what to do.",
-    cta: { label: "See Upcoming Events", href: routes.events },
     rolesHeading: "Ways to Volunteer",
     roles: [
       {
