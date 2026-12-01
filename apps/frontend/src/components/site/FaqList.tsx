@@ -16,7 +16,7 @@ export default function FaqList({ items, visible }: { items: BouncyAccordionItem
       {hidden > 0 ? (
         <p className="p-trust-more">
           <button type="button" className="p-btn p-btn-outline" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-            {all ? "Show Fewer Questions" : `Show All ${items.length} Questions`}
+            {all ? "See Fewer Questions" : "See More Questions"}
           </button>
         </p>
       ) : null}
