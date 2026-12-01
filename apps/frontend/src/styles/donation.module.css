@@ -1,0 +1,567 @@
+.page {
+  --cream: #faf7f0;
+  --warm-white: #ffffff;
+  --ink: #211f29;
+  --muted: #423f4d;
+  --brand: #402479;
+  --brand-deep: #2d1858;
+  --brand-soft: rgba(64, 36, 121, 0.08);
+  --accent: #e3af64;
+  --sage: #53776b;
+  --sage-soft: #eef6f2;
+  --border: #e4ddd3;
+  --error-bg: #fff1f1;
+  --error-text: #9d2828;
+  --success-bg: #edf8f1;
+  --success-text: #27633d;
+
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.hero {
+  background: var(--brand);
+  color: var(--cream);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  gap: 1.5rem;
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(2.5rem + var(--site-header-space, 0px)) 2.5rem 2.5rem;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sectionLabel {
+  margin: 0;
+  color: var(--brand);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hero .sectionLabel {
+  color: var(--accent);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-heading), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(2.5rem, 5.6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.heroTitle em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.heroSubtitle {
+  max-width: 52ch;
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.heroImage {
+  height: 220px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.heroImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.75rem 2.5rem 3rem;
+}
+
+.receiptBanner {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 2px solid #eccb96;
+  border-radius: 14px;
+  background: #f8eeda;
+  color: #24134a;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.receiptBanner strong {
+  font-weight: 600;
+}
+
+.receiptBanner a {
+  /* A taller tap area (44px) without changing how the text looks. */
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+  color: #402479;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.formShell {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border: 1px solid #ded3bd;
+  border-radius: 24px;
+  /* Cream card, like every other card on the site (design audit 12/1). */
+  background: var(--color-cream-50, #fdfbf6);
+  box-shadow: 0 6px 16px -10px rgb(33 31 41 / 0.28);
+}
+
+.formIntro {
+  padding: 22px 32px 20px;
+  background: var(--brand);
+  color: var(--cream);
+}
+
+.formIntro .sectionLabel {
+  color: var(--accent);
+}
+
+.sectionTitle {
+  margin: 0.45rem 0 0;
+  color: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 34px 40px 40px;
+  background: #ffffff;
+}
+
+.loadingState {
+  padding: 34px 40px 40px;
+  background: #ffffff;
+  color: var(--muted);
+}
+
+.profilePanel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1.5px solid #e8dfd2;
+  border-radius: 14px;
+  background: #f8f6f7;
+}
+
+.detailLabel {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.detailValue {
+  display: block;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  color: #24134a;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.guestGrid,
+.donationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.donationGrid {
+  align-items: end;
+}
+
+.formGroup {
+  min-width: 0;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 2px solid #8c8070;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.input,
+.select {
+  height: 56px;
+  padding: 0 16px;
+}
+
+.select {
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.textarea {
+  min-height: 160px;
+  padding: 14px 16px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: 3px solid #c9954a;
+  outline-offset: 2px;
+  border-color: var(--brand);
+}
+
+.fieldHelp {
+  margin: 0.45rem 0 0;
+  color: var(--error-text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.uploadBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 2px dashed #8c8070;
+  border-radius: 14px;
+  background: #faf7f0;
+}
+
+.uploadBox:focus-within {
+  outline: 3px solid #c9954a;
+  outline-offset: 2px;
+  border-color: var(--brand);
+}
+
+.uploadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.uploadButton:hover {
+  background: var(--brand-deep);
+}
+
+.uploadText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.uploadText small {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.photoPreview {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1.5px solid #e8dfd2;
+  border-radius: 14px;
+  background: #fffdfb;
+}
+
+.photoPreview img {
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.photoMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.photoMeta span {
+  overflow-wrap: anywhere;
+}
+
+.removePhotoButton {
+  flex-shrink: 0;
+  min-height: 48px;
+  border: 2px solid #9d2828;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #9d2828;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+.statusMessage {
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.success {
+  border: 1px solid #c9ead4;
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.error {
+  border: 1px solid #f1cccc;
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+/* Send sits on the left under the fields, where the eye already is (as on Contact). */
+.buttonRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* No events yet: say why and give two ways forward. */
+.emptyState {
+  display: grid;
+  gap: 0.75rem;
+  padding: 2rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.emptyState p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  /* Plum, like the other headings on the site. */
+  color: var(--color-plum-900, #24134a);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.emptyActions .submitButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.secondaryButton {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  border: 1.5px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.secondaryButton:hover {
+  background: var(--brand-soft);
+}
+
+.submitButton {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: #402479;
+  color: #fdfbf6;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #24134a;
+}
+
+.submitButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: calc(1.5rem + var(--site-header-space, 0px)) 1.5rem 1.5rem;
+  }
+
+  .heroTitle {
+    font-size: 2.5rem;
+  }
+
+  .heroImage {
+    order: -1;
+    height: 150px;
+  }
+
+  .section {
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.25rem;
+  }
+
+  .form,
+  .loadingState {
+    padding: 32px 28px;
+  }
+
+  .formIntro {
+    padding: 22px 28px;
+  }
+}
+
+@media (max-width: 680px) {
+  .form {
+    padding: 24px 20px;
+  }
+
+  .formIntro,
+  .loadingState {
+    padding: 22px 20px;
+  }
+
+  .profilePanel,
+  .guestGrid,
+  .donationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .buttonRow,
+  .submitButton,
+  .secondaryButton {
+    width: 100%;
+  }
+
+  .photoPreview {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+  }
+
+  .uploadBox {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .photoMeta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

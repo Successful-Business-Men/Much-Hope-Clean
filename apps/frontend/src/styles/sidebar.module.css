@@ -1,0 +1,217 @@
+/* Shared sidebar styles for admin and volunteer navbars */
+
+.sidebar {
+  position: fixed;
+  z-index: 100;
+  width: 215px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-color: #402479;
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 0;
+  font-family: var(--font-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  top: 0;
+  left: 0;
+}
+
+.collapsed {
+  width: 60px;
+  border-right: none;
+  transition-delay: 0.1s;
+}
+
+/* Top section */
+.topSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.25rem 0.75rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.toggleButton {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #f8f6f7;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 0;
+  padding: 4px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.toggleButton:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  opacity: 1;
+}
+
+/* Logo */
+.logoBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  width: 100%;
+}
+
+.logoText {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8f6f7;
+  white-space: nowrap;
+}
+
+.logo {
+  border-radius: 4px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Navigation */
+.navList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.75rem 1.5rem;
+  color: #f8f6f7;
+  text-decoration: none;
+  font-size: 1rem;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.navLink:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.active {
+  background-color: rgba(255, 255, 255, 0.15);
+  font-weight: 600;
+  border-left: 3px solid #e3af64;
+}
+
+.collapsed .navLink {
+  opacity: 0;
+}
+
+/* Link text animation */
+.linkText {
+  display: inline-block;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease 0.3s;
+}
+
+.sidebar:not(.collapsed) .linkText {
+  opacity: 1;
+  position: static;
+  transition: opacity 0.2s ease 0.3s;
+}
+
+.collapsed .linkText {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease 0s;
+}
+
+/* Icon */
+.icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Sign out */
+.signOut {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.signOutButton {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background-color: transparent;
+  border: none;
+  color: #f8f6f7;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.signOutButton:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Desktop-only toggle vs mobile-only close button */
+.mobileClose {
+  display: none;
+}
+
+.closeIcon {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #f8f6f7;
+}
+
+/* Responsive — turn the sidebar into a slide-in drawer on small screens */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 240px;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.25);
+  }
+
+  /* On mobile the collapsed state should not shrink the drawer */
+  .collapsed {
+    width: 240px;
+  }
+
+  .sidebar .linkText {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .collapsed .navLink {
+    opacity: 1;
+  }
+
+  /* Slide in when opened */
+  .mobileOpen {
+    transform: translateX(0);
+  }
+
+  /* Swap the desktop collapse toggle for a close button */
+  .desktopToggle {
+    display: none;
+  }
+
+  .mobileClose {
+    display: flex;
+  }
+}

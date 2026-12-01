@@ -1,0 +1,4 @@
+/** Joins class names and drops falsy values. */
+export function cn(...parts: (string | false | null | undefined)[]) {
+  return parts.filter(Boolean).join(" ");
+}

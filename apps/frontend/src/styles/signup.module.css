@@ -1,0 +1,247 @@
+/*
+ * Account pages share one look with the redesigned public pages: cream
+ * ground, white card, plum text and buttons, 18px text or larger, and
+ * controls at least 48px tall. The top padding clears the floating header.
+ */
+.pageContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(56px + var(--site-header-space, 0px)) 20px 72px;
+  background: #faf7f0;
+  color: #211f29;
+  font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.pageTitle {
+  margin-bottom: 16px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #24134a;
+}
+
+.card {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #ffffff;
+  border: 1px solid #ded3bd;
+  border-radius: 24px;
+  box-shadow: 0 6px 16px -10px rgb(33 31 41 / 0.28);
+  overflow: hidden;
+}
+
+.leftPanel {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  /* Grey until a photo from the approved Much Hope set is chosen for it. */
+  background: #d9d7d2;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rightPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px;
+  box-sizing: border-box;
+}
+
+.formTitle,
+.verificationTitle {
+  margin: 0 0 24px;
+  font-family: var(--font-heading), Georgia, "Times New Roman", serif;
+  font-size: 2.5rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #24134a;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #24134a;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 2px solid #8c8070;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #211f29;
+  font: inherit;
+  font-size: 1.25rem;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #6b6777;
+}
+
+.input:focus {
+  border-color: #402479;
+  outline: 3px solid #c9954a;
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 12px 24px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #402479;
+  color: #fdfbf6;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #24134a;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button:focus-visible,
+.textLink:focus-visible {
+  outline: 3px solid #c9954a;
+  outline-offset: 3px;
+}
+
+.error {
+  margin: -8px 0 16px;
+  padding: 10px 14px;
+  border-left: 4px solid #9c3f2e;
+  border-radius: 6px;
+  background: #fbeeea;
+  color: #7c2d1f;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.textLink {
+  color: #402479;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkboxGroup {
+  margin: 4px 0 20px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  color: #211f29;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  accent-color: #402479;
+}
+
+.verificationCard {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px;
+  background: #ffffff;
+  border: 1px solid #ded3bd;
+  border-radius: 24px;
+  box-shadow: 0 6px 16px -10px rgb(33 31 41 / 0.28);
+  box-sizing: border-box;
+}
+
+.verificationTitle {
+  margin-bottom: 12px;
+  font-size: 2.125rem;
+}
+
+.verificationSubtitle {
+  margin: 0 0 28px;
+  color: #423f4d;
+}
+
+.verificationSubtitle strong {
+  color: #24134a;
+}
+
+.verificationLabel {
+  composes: label;
+}
+
+.verificationInput {
+  composes: input;
+  margin-bottom: 0;
+  font-size: 1.5rem;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.verificationInput::placeholder {
+  letter-spacing: normal;
+  font-size: 1.125rem;
+}
+
+.verificationError {
+  composes: error;
+  margin: 16px 0 0;
+}
+
+.verificationButton {
+  composes: button;
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .leftPanel {
+    min-height: 240px;
+    max-height: 280px;
+  }
+
+  .rightPanel,
+  .verificationCard {
+    padding: 32px 24px;
+  }
+
+  .formTitle {
+    font-size: 2.125rem;
+  }
+}

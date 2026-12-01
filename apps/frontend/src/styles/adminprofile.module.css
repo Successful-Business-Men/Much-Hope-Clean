@@ -1,0 +1,530 @@
+.pageContainer {
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem);
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+.breadcrumbLink {
+  color: #8c8c8c;
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbSeparator {
+  color: #b0b0b0;
+}
+
+.activeBreadcrumb {
+  color: #5c4b8a;
+  font-weight: 500;
+}
+
+.pageTitle {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  color: #181818;
+  margin: 0 0 1.75rem;
+}
+
+/* ── Two-column layout: one connected card ── */
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(64, 36, 121, 0.06);
+}
+
+/* ── Sidebar (left half of the connected card) ── */
+.sidebarCard {
+  width: 100%;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #3d1f72 0%, #6b3fa0 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarTop {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarWrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarInitials {
+  color: white;
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.editPhotoButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+
+.editPhotoButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.editPhotoButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sidebarName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 4px;
+}
+
+.sidebarRole {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.minorTag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  background: #e3af64;
+  color: #34104d;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.sidebarBody {
+  padding: 1.25rem 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.verifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.sidebarStat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 0.5rem;
+}
+
+.sidebarStat:last-of-type {
+  border-bottom: none;
+}
+
+.sidebarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.sidebarButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sidebarStatLabel {
+  font-size: 0.8rem;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.sidebarStatValue {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #333;
+  text-align: right;
+  word-break: break-all;
+}
+
+/* ── Main right panel (right half of the connected card) ── */
+.mainPanel {
+  background: #fff;
+  padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 4vw, 2rem);
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.formBox {
+  background: transparent;
+  padding: 0;
+}
+
+/* ── Section blocks ── */
+.sectionBlock {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.sectionBlock:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.sectionTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7b5cb8;
+  margin: 0;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+/* ── Edit / Change Password button ── */
+.editButton {
+  background: transparent;
+  color: #5b2b82;
+  border: 1.5px solid #5b2b82;
+  border-radius: 10px;
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editButton:hover {
+  background: #f6f1fb;
+}
+
+/* ── Read-only view grid ── */
+.viewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 1.5rem;
+}
+
+.viewField {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 1.5rem 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.viewField:last-child {
+  border-bottom: none;
+}
+
+.viewLabel {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.viewValue {
+  font-size: 0.95rem;
+  color: #4b2673;
+  font-weight: 500;
+}
+
+/* ── About Me ── */
+.aboutMeText {
+  font-size: 0.95rem;
+  color: #444;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.aboutMeTextarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  background-color: #fafafa;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #333;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 100px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.aboutMeTextarea::placeholder {
+  color: #bbb;
+}
+
+.aboutMeTextarea:focus {
+  outline: none;
+  border-color: #7b5cb8;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 43, 130, 0.1);
+}
+
+/* ── Edit form ── */
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.fullWidth {
+  grid-column: span 2;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #666;
+  margin-bottom: 0.4rem;
+}
+
+.input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 1rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  background-color: #fafafa;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #4b2673;
+  font-weight: 500;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: #bbb;
+  font-weight: 400;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #7b5cb8;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 43, 130, 0.1);
+}
+
+/* ── Buttons ── */
+.buttonGroup {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.button {
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  border: none;
+  background: #34104d;
+  color: white;
+  font-family: inherit;
+}
+
+.button:hover:not(:disabled) {
+  background: #4a1870;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.buttonOutline {
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  background: white;
+  border: 1.5px solid #5b2b82;
+  color: #5b2b82;
+  font-family: inherit;
+}
+
+.buttonOutline:hover:not(:disabled) {
+  background: #f6f1fb;
+}
+
+.buttonOutline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Status messages ── */
+.statusMessage {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+}
+
+.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebarTop {
+    padding: 1.75rem 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .buttonGroup {
+    flex-direction: column;
+  }
+
+  .mainPanel {
+    padding: clamp(1rem, 4vw, 1.75rem);
+  }
+
+  .viewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uploadError {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: #ffb4b4;
+}
+
+.uploading {
+  filter: brightness(60%);
+}
+
+/* ── Upcoming shifts (below the profile card, volunteer view) ── */
+.shiftsSection {
+  margin-top: clamp(1rem, 3vw, 1.5rem);
+}

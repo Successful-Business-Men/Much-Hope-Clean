@@ -1,0 +1,307 @@
+/*
+ * Get Involved page. The page is built from the site's shared pieces
+ * (PageHero, Home's p-ways photo row, p-sign-card and p-final band, all in
+ * site.css). This file only adds what those pieces do not cover: the hero
+ * jump links, a four-photo row, the supplies list and the two giving cards.
+ * Colors and type come from the site tokens (--color-*, --fs-*).
+ */
+
+.gi ul,
+.gi dl,
+.gi dd {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gi section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* ---- hero jump links: the Home hero's ghost buttons ---- */
+.gi .gi-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+@media (max-width: 519px) {
+  .gi .gi-jumps {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+}
+
+/* ---- ways to volunteer: Home's stacking cards, then one action ---- */
+.gi .gi-role-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+}
+/* The stack ends with its last card; the closing line and button follow in
+   their own block on the same cream ground. */
+.gi .gi-volunteer {
+  padding-bottom: 0;
+}
+.gi .gi-volunteer-after {
+  background: var(--color-cream-100);
+  padding-bottom: clamp(3rem, 8vh, 5rem);
+}
+.gi .gi-volunteer-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+  text-align: center;
+}
+.gi .gi-volunteer-lead {
+  max-width: 36rem;
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+/* ---- supplies: Home's large card, list in place of the photo ---- */
+.gi .gi-supplies {
+  background: var(--color-cream-200);
+  padding: var(--band) 0;
+}
+.gi .gi-supplies-card {
+  align-items: center;
+  box-shadow: var(--shadow-soft);
+}
+.gi .gi-supplies-text h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+}
+.gi .gi-supplies-text .p-btn {
+  margin-top: 1.75rem;
+}
+.gi .gi-supplies-list {
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+}
+.gi .gi-needs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.25rem, 3vw, 2rem);
+}
+.gi .gi-need {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  /* A plain checked list with a hairline under each item, not boxes, so
+     nothing looks like a button that cannot be tapped (design audit 12/1). */
+  min-height: 4rem;
+  padding: 0.75rem 0.25rem;
+  border-bottom: 1px solid var(--color-cream-300);
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-title);
+  color: var(--color-plum-900);
+}
+.gi .gi-tick {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--color-gold-100);
+  color: var(--color-deep-gold);
+}
+@media (max-width: 860px) {
+  .gi .gi-supplies-list {
+    padding: 0;
+  }
+}
+@media (max-width: 519px) {
+  .gi .gi-need {
+    min-height: 3.5rem;
+    padding: 0.625rem 0.25rem;
+    gap: 0.625rem;
+    font-size: var(--fs-h4);
+  }
+  .gi .gi-tick {
+    width: 2rem;
+    height: 2rem;
+  }
+  .gi .gi-supplies-text .p-btn,
+  .gi .gi-volunteer-foot .p-btn {
+    width: 100%;
+  }
+}
+
+/* ---- give money: one cream card on Home's dark band ----
+   Intro on the left; the two ways to give on the right, split by a hairline.
+   Left-aligned, compact, one button. */
+.gi .gi-give-card {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: 28px;
+  background: var(--color-cream-50);
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.55);
+  text-align: left;
+}
+@media (min-width: 900px) {
+  .gi .gi-give-card {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+.gi .gi-give-intro h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  color: var(--color-plum-900);
+}
+.gi .gi-give-intro p {
+  margin-top: 1rem;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+.gi .gi-give-ways {
+  display: grid;
+  border-top: 1px solid var(--color-cream-300);
+}
+@media (min-width: 640px) {
+  .gi .gi-give-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gi .gi-give-way + .gi-give-way {
+    border-left: 1px solid var(--color-cream-300);
+    padding-left: clamp(1.25rem, 3vw, 2rem);
+  }
+  .gi .gi-give-way:first-child {
+    padding-right: clamp(1.25rem, 3vw, 2rem);
+  }
+}
+@media (max-width: 639.98px) {
+  .gi .gi-give-way + .gi-give-way {
+    border-top: 1px solid var(--color-cream-300);
+  }
+}
+@media (min-width: 900px) {
+  .gi .gi-give-ways {
+    border-top: 0;
+  }
+  .gi .gi-give-way {
+    padding-block: 0.25rem;
+  }
+}
+.gi .gi-give-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 1.5rem;
+}
+.gi .gi-give-way h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--fs-h4);
+  line-height: var(--lh-title);
+  color: var(--color-plum-900);
+}
+.gi .gi-give-way h3 svg {
+  color: var(--color-gold-600);
+  flex: none;
+}
+.gi .gi-give-way p {
+  margin-top: 0.5rem;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+.gi .gi-give-way .p-btn {
+  margin-top: 1.25rem;
+}
+.gi .gi-address {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  font-style: normal;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-plum-900);
+}
+.gi .gi-note {
+  margin: 1.5rem auto 0;
+  max-width: 52rem;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--color-plum-200);
+}
+.gi .gi-ask {
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  text-align: center;
+  font-size: var(--fs-lead);
+  color: var(--color-plum-200);
+}
+.gi .gi-ask-link {
+  color: var(--color-cream-50);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold-400);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.gi .gi-ask-link:hover {
+  color: var(--color-gold-300);
+}
+
+/* site.css sits in a cascade layer, so the page's own resets above would win
+   over it. Restate the shared spacing these pieces rely on. */
+.gi .gi-supplies-text p {
+  margin-top: 1rem;
+}
+
+/* Phones: read the list first, then the button. */
+@media (max-width: 860px) {
+  .gi .gi-supplies-text {
+    display: contents;
+  }
+  .gi .gi-supplies-text p {
+    margin-top: -0.5rem;
+  }
+  .gi .gi-supplies-list {
+    order: 2;
+  }
+  .gi .gi-supplies-text .p-btn {
+    order: 3;
+    margin-top: 0;
+  }
+}
+@media (max-width: 519px) {
+  .gi .gi-need {
+    padding: 0.625rem 0.25rem;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+  }
+  .gi .gi-tick {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .gi .gi-tick svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Match Home's "What we do" cards exactly: the page's .mh-inner styles would
+   otherwise shrink the card title and drop the gap under it. */
+.gi .p-sign-text h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+}
+.gi .p-sign-text p {
+  margin-top: 1rem;
+}

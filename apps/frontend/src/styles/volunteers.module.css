@@ -1,0 +1,330 @@
+.page {
+  min-height: 100vh;
+  background: #f8f8f8;
+  padding: 40px 24px 64px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+.breadcrumbLink {
+  color: #8c8c8c;
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbSeparator {
+  color: #b0b0b0;
+}
+
+.activeBreadcrumb {
+  color: #5c4b8a;
+  font-weight: 500;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.title {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #181818;
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  font-size: 13.5px;
+  color: #8e8e8e;
+  margin: 0;
+}
+
+.addButton {
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  background: #6f4aa2;
+  color: white;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.addButton:hover {
+  opacity: 0.92;
+}
+
+.addButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Filter bar */
+.filterBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebe7f2;
+}
+
+.filterGroup {
+  display: flex;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #ece8f3;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.filterPill {
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #7c7c7c;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.filterPill:hover {
+  color: #4a3970;
+}
+
+.filterPillActive {
+  background: #6f4aa2;
+  color: #ffffff;
+}
+
+.filterPillActive:hover {
+  color: #ffffff;
+}
+
+.resultCount {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #a3a3a3;
+}
+
+/* Member list */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #f0eef5;
+  border-radius: 12px;
+  padding: 24px 28px;
+  gap: 20px;
+}
+
+.cardLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  background: #ece5f8;
+  color: #6f4aa2;
+}
+
+.cardContent {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.name {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #202020;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.roleBadgeMain {
+  background: #fdeecb;
+  color: #92650f;
+}
+
+.roleBadgeAdmin {
+  background: #e5ddfb;
+  color: #5b3ba0;
+}
+
+.roleBadgeVolunteer {
+  background: #e4f2e4;
+  color: #3d7a3d;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.viewButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid #ddd3ee;
+  border-radius: 7px;
+  background: transparent;
+  color: #6f4aa2;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.viewButton:hover {
+  background: #f4effb;
+}
+
+.viewButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid #f3cccc;
+  border-radius: 7px;
+  background: transparent;
+  color: #c53d3d;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.deleteButton:hover {
+  background: #fdecec;
+}
+
+.errorText {
+  background: #fdecec;
+  border: 1px solid #efb3b3;
+  color: #c53d3d;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.emptyState {
+  background: #ffffff;
+  border: 1px solid #ece8f3;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  color: #9a9a9a;
+  font-size: 13.5px;
+}
+
+@media (max-width: 700px) {
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .filterBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filterGroup {
+    flex-wrap: wrap;
+  }
+
+  .resultCount {
+    margin-left: 0;
+  }
+
+  .card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
