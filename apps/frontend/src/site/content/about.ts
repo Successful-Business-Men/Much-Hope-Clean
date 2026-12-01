@@ -23,8 +23,7 @@ export const about = {
     image: "/site/photos/poinsettias.webp",
   },
   programs: {
-    heading: "Our Programs",
-    lead: "What our volunteers do through the year.",
+    heading: "What Our Volunteers Do Through the Year",
     items: [
       {
         name: "Winter Warmth",

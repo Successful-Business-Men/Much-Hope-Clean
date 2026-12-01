@@ -77,7 +77,6 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="pc-head flow settle">
             <h2>{c.programs.heading}</h2>
-            <p className="lead">{c.programs.lead}</p>
           </div>
           <div className="settle">
             <TestimonialCarousel
