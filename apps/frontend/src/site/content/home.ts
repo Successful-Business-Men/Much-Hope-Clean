@@ -82,9 +82,9 @@ export const home = {
         image: "/site/photos/detergent-trunk.webp",
       },
       {
-        title: "Give",
-        body: "Give online or by check, and help us buy supplies for more people.",
-        cta: { label: "Donate", href: routes.give },
+        title: "Donate",
+        body: "Donate online or by check, and help us buy supplies for more people.",
+        cta: { label: "See Ways to Donate", href: routes.give },
         image: "/site/photos/shelter-delivery-cart.webp",
       },
     ],
@@ -177,7 +177,7 @@ export const home = {
       {
         question: "How Do I Donate?",
         answer:
-          "Give by card on the Altos Christian Foundation website, or mail a check made out to Much Hope to 625 Magdalena Avenue, Los Altos, CA 94024.",
+          "Donate by card on the Altos Christian Foundation website, or mail a check made out to Much Hope to 625 Magdalena Avenue, Los Altos, CA 94024.",
       },
       {
         question: "Where Does My Money Go?",
