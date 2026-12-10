@@ -11,7 +11,10 @@ export const site = {
   blurb:
     "A volunteer ministry of the Altos Christian Foundation, bringing food, clothing, and care to people experiencing homelessness in San Jose.",
   parent: "Altos Christian Foundation",
-  email: "[PUBLIC EMAIL]",
+  email: "sujana@much-hope.org",
+  // Shown as typed; `phoneHref` is the tap-to-call link.
+  phone: "971-533-5744",
+  phoneHref: "tel:+19715335744",
   locality: "Los Altos, CA",
   mailingAddress: ["Much Hope", "625 Magdalena Avenue", "Los Altos, CA 94024"],
   facebookUrl: "https://www.facebook.com/MuchHopeSanJose/",

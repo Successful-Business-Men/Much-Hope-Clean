@@ -18,6 +18,8 @@ export const contact = {
   details: {
     heading: "Contact Details",
     email: known(site.email),
+    phone: site.phone,
+    phoneHref: site.phoneHref,
     address: site.mailingAddress,
     facebook: { label: "Much Hope on Facebook", href: site.facebookUrl },
     // Elia: show the church so people know what the place looks like.

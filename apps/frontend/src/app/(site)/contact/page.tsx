@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Globe, Mail, MapPin } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { PageHero, PageNoScript, WAVE_BY_PAGE } from "@/components/site/PageUI";
 import ContactForm from "@/components/site/ContactForm";
 import { contact as c } from "@/site/content/contact";
@@ -44,6 +44,13 @@ export default function ContactPage() {
                       <span key={line}>{line}</span>
                     ))}
                   </address>
+                </li>
+                <li>
+                  <Phone className="contact-row-icon" strokeWidth={1.6} aria-hidden="true" />
+                  <a href={c.details.phoneHref} className="quietlink">
+                    <span className="sr-only">Call </span>
+                    {c.details.phone}
+                  </a>
                 </li>
                 {c.details.email ? (
                   <li>

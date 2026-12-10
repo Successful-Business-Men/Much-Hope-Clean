@@ -28,22 +28,22 @@ export const getInvolved = {
     rolesHeading: "Ways to Volunteer",
     roles: [
       {
-        image: "/site/photos/kitchen-chopping.webp",
+        image: "/site/photos/kitchen-turkey-carving.webp",
         title: "Hands-On Outreach",
         body: "Cook and serve hot meals, hand out supplies, and sit and talk with the people we meet.",
       },
       {
-        image: "/site/photos/packing-team-smiles.webp",
+        image: "/site/photos/meal-boxes-spaghetti.webp",
         title: "Make and Pack",
         body: "Bake treats, make scarves, and pack meals and hygiene kits.",
       },
       {
-        image: "/site/photos/gift-wrapping.webp",
+        image: "/site/photos/coat-rack-shopping.webp",
         title: "Run a Drive or Shop",
         body: "Run a coat drive at your school or church, or buy and wrap a child's Christmas gift.",
       },
       {
-        image: "/site/photos/shelter-painting.webp",
+        image: "/site/photos/wall-painting-group.webp",
         title: "Groups and Schools",
         body: "Churches, schools, and companies have painted a shelter and filled backpacks with us. We would love to welcome yours.",
         link: { label: "Plan a Group Day", href: routes.contact },

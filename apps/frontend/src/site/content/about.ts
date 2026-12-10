@@ -20,7 +20,7 @@ export const about = {
       "So we show up with tarps, sleeping bags, hot meals, and time to talk. When someone welcomes it, we pray together.",
       "Our small team buys supplies with its own money. Every volunteer and every gift helps us reach more people.",
     ],
-    image: "/site/photos/poinsettias.webp",
+    image: "/site/photos/park-conversation.webp",
   },
   programs: {
     heading: "What Our Volunteers Do Through the Year",
@@ -35,19 +35,19 @@ export const about = {
         name: "Hot Meals",
         title: "Shelters in Sunnyvale, Palo Alto, and San Jose",
         description: "Volunteers cook dinner and serve it together, with time to sit and talk.",
-        image: "/site/photos/potato-trays.webp",
+        image: "/site/photos/kitchen-ham-line.webp",
       },
       {
         name: "Back to School",
         title: "For kids living in shelters",
-        description: "Backpacks filled with school supplies. In 2019, 300 kids got a new one.",
-        image: "/site/photos/school-supplies.webp",
+        description: "Backpacks filled with school supplies. In 2026, we gave out about 1,400 of them.",
+        image: "/site/photos/kids-new-backpacks.webp",
       },
       {
         name: "Mother's Day",
         title: "For moms at the shelter",
         description: "A BBQ, crafts, games, singing, and a time to honor hardworking moms.",
-        image: "/site/photos/park-condiments-table.webp",
+        image: "/site/photos/farm-workers-gifts.webp",
       },
       {
         name: "Disaster Relief",
@@ -63,7 +63,7 @@ export const about = {
     items: [
       {
         year: "2016",
-        image: "/site/photos/supply-hall.webp",
+        image: "/site/photos/gym-packing-boxes.webp",
         title: "Tarps for the Rain",
         body: "A drive for tarps and sleeping bags for people sleeping outside in San Jose.",
       },
@@ -81,15 +81,15 @@ export const about = {
       },
       {
         year: "2019",
-        image: "/site/photos/detergent-trunk.webp",
+        image: "/site/photos/backpacks-rows.webp",
         title: "Backpacks and Relief",
         body: "300 backpacks for kids, and supplies driven to Camp Fire families.",
       },
       {
         year: "Today",
-        image: "/site/photos/christmas-keyboard.webp",
+        image: "/site/photos/shelter-christmas-gifts.webp",
         title: "Holidays at the Shelter",
-        body: "Thanksgiving at Casitas Shelter and a three-day Christmas Outreach.",
+        body: "This year we are serving at Casitas and HomeFirst shelters, plus a three-day Christmas Outreach.",
       },
     ],
   },

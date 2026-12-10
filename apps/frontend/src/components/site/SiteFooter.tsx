@@ -12,7 +12,6 @@ import { RidgelineDither } from "@/components/ui/ridgeline-dither";
  */
 export default function SiteFooter() {
   const year = new Date().getFullYear();
-  // The email row is left out until the team confirms a public address.
   const email = known(site.email);
 
   return (
@@ -37,6 +36,12 @@ export default function SiteFooter() {
               <div>
                 <h2 className="font-body text-[length:var(--fs-small)] font-semibold text-deep-gold">Contact</h2>
                 <ul className="mt-3 space-y-1 text-[length:var(--fs-small)]">
+                  <li className="flex min-h-11 items-center">
+                    <a href={site.phoneHref}>
+                      <span className="sr-only">Call </span>
+                      {site.phone}
+                    </a>
+                  </li>
                   {email ? (
                     <li className="flex min-h-11 items-center break-words">
                       <a href={`mailto:${email}`}>{email}</a>
