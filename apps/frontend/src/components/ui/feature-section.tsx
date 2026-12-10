@@ -2,6 +2,7 @@
 // Adapted from karaui.kamisama-v0.my.id/components/blocks/feature-section
 
 import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { AutoPlayToggle } from "@/components/site/AutoPlayToggle";
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { EASE_OUT } from "@/components/ui/feature-section-utils/ease";
 
@@ -66,6 +67,9 @@ export function FeatureSection({
   const [dir, setDir] = useState<1 | -1>(1);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // Stopped for good once someone picks a year or presses Pause, so a story
+  // they chose never slides away from them (until Play or a reload).
+  const [stopped, setStopped] = useState(false);
   const progress = useMotionValue(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -87,7 +91,7 @@ export function FeatureSection({
   );
 
   const plays = autoplay && !reduce && features.length > 1;
-  const running = plays && !hovered && !focused && inView;
+  const running = plays && !stopped && !hovered && !focused && inView;
 
   // A frame loop owns the progress value so pausing holds the exact position.
   const selectRef = useRef(select);
@@ -168,14 +172,20 @@ export function FeatureSection({
                 aria-selected={isActive}
                 aria-controls={panelId}
                 tabIndex={isActive ? 0 : -1}
-                onClick={() => select(i)}
-                onKeyDown={(e) => onKeyDown(e, i)}
+                onClick={() => {
+                  setStopped(true);
+                  select(i);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key in { ArrowDown: 1, ArrowUp: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 }) setStopped(true);
+                  onKeyDown(e, i);
+                }}
                 className={`fs-tab${isActive ? " is-on" : ""}`}
               >
                 {/* Progress rail: a track with a fill scaled from the top. */}
                 <span aria-hidden="true" className="fs-rail">
                   {isActive ? (
-                    <motion.span style={{ scaleY: plays ? progress : 1 }} className="fs-rail-fill" />
+                    <motion.span style={{ scaleY: plays && !stopped ? progress : 1 }} className="fs-rail-fill" />
                   ) : null}
                 </span>
                 <span className="fs-tab-head">
@@ -205,6 +215,14 @@ export function FeatureSection({
             );
           })}
         </div>
+        {plays ? (
+          <AutoPlayToggle
+            className="fs-toggle"
+            paused={stopped}
+            onToggle={() => setStopped((v) => !v)}
+            what={`moving through ${label}`}
+          />
+        ) : null}
       </div>
 
       <div

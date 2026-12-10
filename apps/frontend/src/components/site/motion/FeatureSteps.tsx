@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
+import { AutoPlayToggle } from "@/components/site/AutoPlayToggle";
 import { cn } from "./cn";
 
 export interface Feature {
@@ -47,19 +48,21 @@ export function FeatureSteps({
 
   // With autoPlay on, the steps advance on their own while on screen, unless
   // reduced motion is set. A tap on a step restarts its countdown.
-  // One timer per step: picking a step (or the timer moving on) starts a
-  // fresh full countdown for the step now showing.
-  const [epoch, setEpoch] = useState(0);
+  // One timer per step: each step now showing gets a fresh full countdown.
+  // Picking a step, or pressing Pause, stops the timer until Play or a reload,
+  // so the step someone chose stays on screen.
+  const [stopped, setStopped] = useState(false);
+  const plays = Boolean(autoPlay && !reduce && features.length > 1);
   useEffect(() => {
-    if (reduce || !autoPlay || !inView) return;
+    if (!plays || stopped || !inView) return;
     const id = setTimeout(() => setCurrent((c) => (c + 1) % features.length), autoPlayInterval);
     return () => clearTimeout(id);
-  }, [reduce, autoPlay, inView, current, epoch, features.length, autoPlayInterval]);
+  }, [plays, stopped, inView, current, features.length, autoPlayInterval]);
 
   // Hover, focus or a tap makes a step active and restarts its countdown.
   const select = useCallback((i: number) => {
     setCurrent(i);
-    setEpoch((n) => n + 1);
+    setStopped(true);
   }, []);
 
   return (
@@ -70,7 +73,8 @@ export function FeatureSteps({
 
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         {/* Steps: hover, focus or tap to select. */}
-        <ol className="order-2 space-y-2 md:order-1">
+        <div className="order-2 md:order-1">
+        <ol className="space-y-2">
           {features.map((f, i) => {
             const on = i === current;
             return (
@@ -110,6 +114,15 @@ export function FeatureSteps({
             );
           })}
         </ol>
+        {plays ? (
+          <AutoPlayToggle
+            className="steps-toggle"
+            paused={stopped}
+            onToggle={() => setStopped((v) => !v)}
+            what="moving through the steps"
+          />
+        ) : null}
+        </div>
 
         {/* Photo stage: every step's photo is stacked here and only the
             active step's photo is visible, so the photo always matches the

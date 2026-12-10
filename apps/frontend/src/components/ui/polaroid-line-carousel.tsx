@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AutoPlayToggle } from "@/components/site/AutoPlayToggle";
 
 /*
  * Polaroid Line Carousel: instant photos pegged to a sagging string. Drag the
@@ -312,6 +313,12 @@ export default function PolaroidLineCarousel({
     null as null | { x: number; off: number; lx: number; lt: number; v: number; moved: boolean },
   );
   const lastTouch = React.useRef(0);
+  // Much Hope (12/10): a drag, a tap on a print or an arrow stops autoplay for
+  // good; the Pause / Play pill starts it again. Reduced motion never plays.
+  const [stopped, setStopped] = React.useState(false);
+  const stoppedRef = React.useRef(false);
+  stoppedRef.current = stopped;
+  const [canPlay, setCanPlay] = React.useState(false);
   const activeRef = React.useRef(first);
   const opts = React.useRef({ sag, swing });
   opts.current = { sag, swing };
@@ -423,8 +430,10 @@ export default function PolaroidLineCarousel({
   React.useEffect(() => {
     if (!autoplay || n < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setCanPlay(true);
     const t = window.setInterval(() => {
-      if (document.hidden || drag.current || performance.now() - lastTouch.current < autoplay) return;
+      if (stoppedRef.current || document.hidden || drag.current || performance.now() - lastTouch.current < autoplay)
+        return;
       goTo(activeRef.current >= n - 1 ? 0 : activeRef.current + 1);
     }, autoplay);
     return () => window.clearInterval(t);
@@ -461,15 +470,20 @@ export default function PolaroidLineCarousel({
     lastTouch.current = performance.now();
     if (!d) return;
     if (d.moved) {
+      setStopped(true);
       setDragging(false);
       sim.current.vel = -d.v * 1000;
       goTo(nearestAt(sim.current.off - d.v * 180, spacing, n));
       return;
     }
     const card = (e.target as HTMLElement).closest("[data-i]");
-    if (card) goTo(Number(card.getAttribute("data-i")));
+    if (card) {
+      setStopped(true);
+      goTo(Number(card.getAttribute("data-i")));
+    }
   };
   const step = (dir: number) => {
+    setStopped(true);
     lastTouch.current = performance.now();
     goTo(clamp(activeRef.current + dir, 0, n - 1));
   };
@@ -549,6 +563,17 @@ export default function PolaroidLineCarousel({
               <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" />
             </svg>
           </button>
+          {canPlay ? (
+            <AutoPlayToggle
+              className="pl-toggle"
+              paused={stopped}
+              onToggle={() => {
+                lastTouch.current = performance.now();
+                setStopped((v) => !v);
+              }}
+              what="moving through the photos"
+            />
+          ) : null}
         </div>
       </div>
       <div className="pl-sr" aria-live="polite">

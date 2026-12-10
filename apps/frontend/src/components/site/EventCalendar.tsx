@@ -133,6 +133,16 @@ export default function EventCalendar({
             return (
               <div
                 key={key}
+                // A tap anywhere in an event's day square counts, not only on
+                // the thin bar (the bar stays the keyboard control).
+                onClick={
+                  spans.length && !renderEvent
+                    ? (e) => {
+                        if ((e.target as HTMLElement).closest("button, a")) return;
+                        showDetails(key, spans[0].event.id);
+                      }
+                    : undefined
+                }
                 className={`e-cal-day${isToday ? " e-cal-today" : ""}${spans.length ? " e-cal-has" : ""}${
                   selected === key ? " e-cal-picked" : ""
                 }`}

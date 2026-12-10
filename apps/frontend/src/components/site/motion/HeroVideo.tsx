@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { Pause, Play } from "lucide-react";
 
 /**
  * The looping clip that sits over a hero's poster photograph.
@@ -152,6 +153,19 @@ export function HeroVideo({
       >
         {motionOk ? <source src={src} type="video/mp4" /> : null}
       </video>
+      {/* A small corner control so anyone can stop the moving clip (WCAG
+          2.2.2). Shown only while the clip can actually play. */}
+      {motionOk ? (
+        <button type="button" className="mh-video-toggle" onClick={toggle}>
+          {paused ? (
+            <Play size={16} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Pause size={16} strokeWidth={2} aria-hidden="true" />
+          )}
+          <span>{paused ? "Play" : "Pause"}</span>
+          <span className="sr-only"> background video</span>
+        </button>
+      ) : null}
     </>
   );
 }

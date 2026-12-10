@@ -4,6 +4,7 @@ import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useId, 
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AutoPlayToggle } from "@/components/site/AutoPlayToggle";
 import { cn } from "./cn";
 
 /**
@@ -57,6 +58,13 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
    */
   const [timerEpoch, setTimerEpoch] = useState(0);
   const restartTimer = useCallback(() => setTimerEpoch((n) => n + 1), []);
+  /**
+   * Accessibility pass (12/10): a tap, swipe or arrow now stops the run for
+   * good instead of restarting it, so the item someone chose stays put
+   * (Baymard, WCAG 2.2.2). The visible Pause / Play pill starts it again.
+   */
+  const [stopped, setStopped] = useState(false);
+  const stopAuto = useCallback(() => setStopped(true), []);
   /** Momentary holds: pointer over it, focus inside it, scrolled away, tab hidden. */
   const [pointerOver, setPointerOver] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -64,7 +72,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
   const [tabVisible, setTabVisible] = useState(true);
 
   const count = items.length;
-  const advancing = onScreen && tabVisible && !pointerOver && !focusWithin && !reduce && count > 1;
+  const advancing = !stopped && onScreen && tabVisible && !pointerOver && !focusWithin && !reduce && count > 1;
 
   const handleNext = useCallback(() => setCurrentIndex((index) => (index + 1) % count), [count]);
   const handlePrevious = useCallback(() => setCurrentIndex((index) => (index - 1 + count) % count), [count]);
@@ -94,7 +102,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
     if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
     swipeDone.current = true;
     swipeStart.current = null;
-    restartTimer();
+    stopAuto();
     if (dx < 0) handleNext();
     else handlePrevious();
   };
@@ -140,11 +148,11 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        restartTimer();
+        stopAuto();
         handleNext();
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        restartTimer();
+        stopAuto();
         handlePrevious();
       }
     };
@@ -280,7 +288,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
         <button
           type="button"
           onClick={() => {
-            restartTimer();
+            stopAuto();
             handlePrevious();
           }}
           aria-label={`Previous, ${label}`}
@@ -298,7 +306,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
               key={item.name}
               type="button"
               onClick={() => {
-                restartTimer();
+                stopAuto();
                 setCurrentIndex(index);
               }}
               onFocus={() => setCurrentIndex(index)}
@@ -320,7 +328,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
         <button
           type="button"
           onClick={() => {
-            restartTimer();
+            stopAuto();
             handleNext();
           }}
           aria-label={`Next, ${label}`}
@@ -329,6 +337,17 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
           <ChevronRight className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
         </button>
       </div>
+      {!reduce && count > 1 ? (
+        <AutoPlayToggle
+          className="pc-toggle"
+          paused={stopped}
+          onToggle={() => {
+            setStopped((v) => !v);
+            restartTimer();
+          }}
+          what={`moving through ${label}`}
+        />
+      ) : null}
     </div>
   );
 }

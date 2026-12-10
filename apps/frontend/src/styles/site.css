@@ -104,7 +104,7 @@
    *   --fs-lead    line under a title 18 to 20px
    *   --fs-body    body copy          17px
    *   --fs-small   secondary copy     16px
-   *   --fs-micro   labels, captions   14px
+   *   --fs-micro   labels, captions   16px (accessibility pass 12/10: nothing people read is under 16px)
    */
   --fs-hero: clamp(2.5rem, 5.6vw, 4rem);
   --fs-h2: clamp(1.9rem, 3.4vw, 2.5rem);
@@ -113,7 +113,7 @@
   --fs-lead: clamp(1.125rem, 1.5vw, 1.25rem);
   --fs-body: 1.0625rem;
   --fs-small: 1rem;
-  --fs-micro: 0.875rem;
+  --fs-micro: 1rem;
   --line-strong: var(--color-line-strong);
 
   /* The display face, under the name the carried-over components use. */
@@ -2346,4 +2346,100 @@ html.lenis {
 .mh .e-chip span {
   text-transform: none;
   letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------
+ * Pause / Play for anything that moves on its own (WCAG 2.2.2).
+ * A quiet pill with an icon and a word, so it is clear but never loud.
+ * ------------------------------------------------------------------ */
+.mh .mh-auto-toggle,
+.mh .mh-video-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.mh .mh-auto-toggle {
+  border: 1.5px solid var(--color-cream-300);
+  background: var(--color-cream-50);
+  color: var(--color-plum-800);
+}
+.mh .mh-auto-toggle:hover {
+  border-color: var(--color-plum-800);
+}
+/* Where each pill sits: under the steps, under the story years, beside the
+   programme arrows and the photo counter. */
+.mh .steps-toggle,
+.mh .fs-toggle {
+  align-self: flex-start;
+  width: auto;
+  margin-top: 1rem;
+}
+.mh .pc-toggle {
+  display: flex;
+  margin: 1rem auto 0;
+}
+.mh .pl-toggle {
+  margin-left: 0.25rem;
+}
+
+/* Hero clip: a small see-through pill in the bottom corner, above the wave. */
+.mh .mh-video-toggle {
+  position: absolute;
+  z-index: 3;
+  right: var(--container-pad, 1.25rem);
+  bottom: calc(var(--wave-h, 80px) + 0.5rem);
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1.5px solid rgb(253 251 246 / 0.55);
+  background: rgb(21 12 43 / 0.45);
+  color: var(--color-cream-50);
+  backdrop-filter: blur(4px);
+}
+.mh .mh-video-toggle:hover {
+  background: rgb(21 12 43 / 0.7);
+}
+/* Room under the hero words for the pill, so it never sits on the text. */
+.mh .phero:has(.mh-video-toggle) {
+  padding-bottom: calc(clamp(3.25rem, 8vh, 5.5rem) + 3rem + var(--wave-h));
+}
+@media (max-width: 640px) {
+  .mh .phero:has(.mh-video-toggle) {
+    padding-bottom: calc(1.75rem + 3.25rem + var(--wave-h));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh .mh-auto-toggle,
+  .mh .mh-video-toggle {
+    display: none;
+  }
+}
+
+/* Footer links fill their 44px row, so the whole row is the tap target. */
+.mh .site-footer li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+/* Links inside answers and short lines: a 44px tap area that does not move
+   the words around them. */
+.mh a.p-link {
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
+}
+/* Calendar: on a phone the whole day square of an event is tappable, not
+   only the thin bar inside it. */
+.mh .e-cal-day.e-cal-has {
+  cursor: pointer;
 }
