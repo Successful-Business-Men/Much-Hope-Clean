@@ -37,7 +37,7 @@ export interface FeatureSectionProps {
 /**
  * A vertical tab list beside a visual panel that cross-fades and slides (in
  * the direction of travel) to each item's visual. With `autoplay`, the active
- * row fills a gold progress rail and moves on when it completes; hovering or
+ * row moves on when its time is up (no side rail: Elia 12/10); hovering or
  * focusing the block pauses it, and it only runs while on screen.
  *
  * Much Hope changes to the original: styled by .fs-* classes in pages.css on
@@ -182,12 +182,6 @@ export function FeatureSection({
                 }}
                 className={`fs-tab${isActive ? " is-on" : ""}`}
               >
-                {/* Progress rail: a track with a fill scaled from the top. */}
-                <span aria-hidden="true" className="fs-rail">
-                  {isActive ? (
-                    <motion.span style={{ scaleY: plays && !stopped ? progress : 1 }} className="fs-rail-fill" />
-                  ) : null}
-                </span>
                 <span className="fs-tab-head">
                   {feature.icon ? <span className="fs-icon">{feature.icon}</span> : null}
                   <span>

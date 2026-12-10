@@ -751,7 +751,7 @@
 .mh-inner .fs-tab {
   position: relative;
   overflow: hidden;
-  padding: 1rem 1.25rem 1rem 2rem;
+  padding: 1rem 1.25rem;
   border: 0;
   border-radius: 18px;
   background: transparent;
@@ -769,23 +769,6 @@
   box-shadow:
     0 1px 0 var(--line),
     0 10px 30px -18px rgb(36 19 74 / 0.35);
-}
-.mh-inner .fs-rail {
-  position: absolute;
-  top: 1rem;
-  bottom: 1rem;
-  left: 0.9rem;
-  width: 3px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--line);
-}
-.mh-inner .fs-rail-fill {
-  position: absolute;
-  inset: 0;
-  transform-origin: top;
-  border-radius: 3px;
-  background: var(--gold-dec);
 }
 .mh-inner .fs-tab-head {
   display: flex;

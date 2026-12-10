@@ -137,7 +137,7 @@
 .error {
   margin: -8px 0 16px;
   padding: 10px 14px;
-  border-left: 4px solid #9c3f2e;
+  border: 1px solid #9c3f2e;
   border-radius: 6px;
   background: #fbeeea;
   color: #7c2d1f;

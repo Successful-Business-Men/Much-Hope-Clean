@@ -1595,7 +1595,7 @@ function CalendarView({
                   return (
                     <li
                       key={e.id}
-                      className={`rounded-2xl bg-[var(--side)] p-4 pl-5 shadow-[inset_6px_0_0_var(--c),inset_0_0_0_1px_var(--border)] mh-k-${e.kind}`}
+                      className={`rounded-2xl bg-[var(--side)] p-4 shadow-[inset_0_0_0_1px_var(--border)] mh-k-${e.kind}`}
                     >
                       <p className="t-small font-semibold text-[var(--c)]">{KINDS[e.kind]}</p>
                       <p className="t-label mt-0.5">{e.title}</p>
