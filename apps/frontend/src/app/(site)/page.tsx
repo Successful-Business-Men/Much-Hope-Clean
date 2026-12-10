@@ -87,10 +87,11 @@ export default function HomePage() {
           <h2 className="p-center-title" id="p-how-title">
             {c.howItWorks.heading}
           </h2>
-          {/* No timer: a step changes only when someone picks it. */}
+          {/* Moves to the next step every 6 seconds while on screen, so nobody
+              has to tap (Elia 12/10). A tap picks a step and restarts the count. */}
           <FeatureSteps
             className="mt-10"
-            autoPlay={false}
+            autoPlayInterval={6000}
             features={c.howItWorks.items.map((step, i) => ({
               step: String(i + 1),
               title: step.title,
@@ -132,7 +133,7 @@ export default function HomePage() {
             <h2 className="p-center-title title-gold" id="p-moments-title">
               {c.moments.heading}
             </h2>
-            <p className="p-center-sub">{c.moments.lead}</p>
+            {c.moments.lead ? <p className="p-center-sub">{c.moments.lead}</p> : null}
           </div>
           <PolaroidLineCarousel
             slides={c.moments.slides}
@@ -144,6 +145,7 @@ export default function HomePage() {
             string="#8c8070"
             ariaLabel="Photos of Much Hope volunteers and friends"
             startIndex={Math.floor(c.moments.slides.length / 2)}
+            autoplay={6000}
           />
         </section>
       ) : null}
@@ -171,7 +173,7 @@ export default function HomePage() {
         <div className="p-wrap p-trust-inner">
           <h2>{c.faq.heading}</h2>
           <div className="p-trust-rows">
-            {/* The six most asked show first; the rest open with one button.
+            {/* The four most asked show first; the rest open with one button.
                 Anything the team still has to confirm is left out of the answers. */}
             <FaqList
               items={c.faq.items.map((item, i) => ({
@@ -179,7 +181,7 @@ export default function HomePage() {
                 title: item.question,
                 description: <LinkedText text={withoutPlaceholders(item.answer)} />,
               }))}
-              visible={6}
+              visible={4}
             />
           </div>
         </div>

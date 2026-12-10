@@ -8,12 +8,11 @@ import { known } from "@/site/placeholder";
 export const events = {
   hero: {
     title: "Upcoming Events",
-    lead: "Pick an outreach, choose a shift, and come serve with us. First\u2011timers are welcome.",
+    lead: "Pick a date and sign up. First\u2011timers are welcome.",
     image: "",
     video: "/site/video/hero-purple-flowers.mp4",
   },
   tabs: { upcoming: "Upcoming", past: "Past Events" },
-  views: { cards: "Show List", calendar: "Show Calendar" },
   past: {
     heading: "Past Events",
     lead: "A look back at what our volunteers made possible.",
@@ -37,6 +36,7 @@ export const events = {
     past: "Past Event",
   },
   calendar: {
+    heading: "Calendar",
     previous: "Previous Month",
     today: "Today",
     next: "Next Month",

@@ -13,7 +13,7 @@ import { volunteerSteps } from "@/site/content/steps";
 export const home = {
   hero: {
     title: "Warm, Fed, and Seen.",
-    lead: "Much Hope volunteers bring tarps, hot meals, and friendship to neighbors living on the streets and in shelters around San Jose.",
+    lead: "Hot meals, warm gear, and friendship for neighbors in San Jose.",
     ctaPrimary: { label: "Find an Event", href: routes.events },
     ctaSecondary: { label: "Donate", href: routes.give },
     image: "/site/photos/kitchen-crew-smiles.webp",
@@ -37,17 +37,17 @@ export const home = {
     items: [
       {
         title: "Keep People Warm and Dry",
-        body: "Tarps, sleeping bags, coats, and socks for nights outside.",
+        body: "Tarps, sleeping bags, coats, and socks.",
         image: "/site/photos/sleeping-bags-park.webp",
       },
       {
         title: "Share a Hot Meal",
-        body: "Volunteers cook dinner and serve it at shelters in Sunnyvale, Palo Alto, and San Jose.",
+        body: "Hot dinners at shelters in Sunnyvale, Palo Alto, and San Jose.",
         image: "/site/photos/serving-line.webp",
       },
       {
         title: "Show Up All Year",
-        body: "Back to school, Mother's Day, Thanksgiving, and Christmas, so our neighbors see familiar faces.",
+        body: "Back to school, Mother's Day, Thanksgiving, and Christmas.",
         image: "/site/photos/shelter-garden-planting.webp",
       },
     ],
@@ -71,19 +71,19 @@ export const home = {
     items: [
       {
         title: "Volunteer",
-        body: "Cook, pack, serve, or sing. Everyone is welcome, so pick a shift that fits your week.",
+        body: "Cook, pack, serve, or sing. Everyone is welcome.",
         cta: { label: "Find an Event", href: routes.events },
         image: "/site/photos/sandwich-making.webp",
       },
       {
         title: "Donate Supplies",
-        body: "Bring blankets, coats, socks, or toiletries to any outreach.",
+        body: "Blankets, coats, socks, or toiletries.",
         cta: { label: "Tell Us What You Are Bringing", href: routes.logDonation },
         image: "/site/photos/detergent-trunk.webp",
       },
       {
         title: "Donate",
-        body: "Donate online or by check. Every gift, big or small, helps us reach more neighbors.",
+        body: "Online or by check. Every gift helps.",
         cta: { label: "See Ways to Donate", href: routes.give },
         image: "/site/photos/shelter-delivery-cart.webp",
       },
@@ -92,7 +92,7 @@ export const home = {
   /* Hanging polaroid gallery. Hidden while it has no slides. */
   moments: {
     heading: "Moments Together",
-    lead: "Snapshots of the people who make Much Hope happen.",
+    lead: "",
     // Each photo appears once on the whole site; these are used only here.
     slides: [
       {
@@ -159,7 +159,7 @@ export const home = {
       },
       {
         question: "Do I Need Any Experience?",
-        answer: "No special skills are needed. Volunteers cook, pack, sort, serve, sing, and simply talk with people.",
+        answer: "No. We will show you what to do on the day.",
       },
       {
         question: "Can Kids and Teens Help?",
@@ -169,12 +169,12 @@ export const home = {
       {
         question: "Can My Church, School, or Company Come as a Group?",
         answer:
-          "Yes. Church groups have cooked dinners and painted a shelter. A local company filled backpacks for kids. Use the Contact page to plan a group day.",
+          "Yes. Use the Contact page to plan a group day.",
       },
       {
         question: "Where and When Do You Serve?",
         answer:
-          "At local shelters and in St. James Park in downtown San Jose. We serve all year, with special outreaches at Thanksgiving, Christmas, Mother's Day, and back to school. The Events page lists the next dates.",
+          "At local shelters and in St. James Park in downtown San Jose, all year round. The Events page lists the next dates.",
       },
       {
         question: "What Items Are Most Needed?",
@@ -192,18 +192,9 @@ export const home = {
           "Donate by card on the Altos Christian Foundation website, or mail a check made out to Much Hope to 625 Magdalena Avenue, Los Altos, CA 94024.",
       },
       {
-        question: "Where Does My Gift Go?",
-        answer:
-          "Our small team buys supplies with its own money. Your gift helps buy food, clothing, and hygiene supplies, so we can reach more people.",
-      },
-      {
         question: "Is Much Hope a Church Group?",
         answer:
           "Much Hope is a Christian ministry of the Altos Christian Foundation. We pray with people only when they welcome it.",
-      },
-      {
-        question: "How Do I Reach You?",
-        answer: "Send us a note on the Contact page, or message us on Facebook at MUCH Hope.",
       },
     ],
   },

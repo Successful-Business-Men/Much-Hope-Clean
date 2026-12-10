@@ -36,6 +36,20 @@ export default function ContactPage() {
                 screens it is as tall as the form, and the photo takes the extra room. */}
             <aside className="contact-card contact-details settle">
               <h3>{c.details.heading}</h3>
+              {/* The two quickest ways to reach us, as big buttons first: a
+                  tap calls or opens email, no form to fill in. */}
+              <div className="contact-quick">
+                <a href={c.details.phoneHref} className="p-btn p-btn-primary">
+                  <Phone size={20} strokeWidth={1.8} aria-hidden="true" />
+                  {c.details.callLabel} {c.details.phone}
+                </a>
+                {c.details.email ? (
+                  <a href={`mailto:${c.details.email}`} className="p-btn p-btn-outline">
+                    <Mail size={20} strokeWidth={1.8} aria-hidden="true" />
+                    {c.details.emailLabel}
+                  </a>
+                ) : null}
+              </div>
               <ul className="contact-rows">
                 <li>
                   <MapPin className="contact-row-icon" strokeWidth={1.6} aria-hidden="true" />
@@ -44,13 +58,6 @@ export default function ContactPage() {
                       <span key={line}>{line}</span>
                     ))}
                   </address>
-                </li>
-                <li>
-                  <Phone className="contact-row-icon" strokeWidth={1.6} aria-hidden="true" />
-                  <a href={c.details.phoneHref} className="quietlink">
-                    <span className="sr-only">Call </span>
-                    {c.details.phone}
-                  </a>
                 </li>
                 {c.details.email ? (
                   <li>

@@ -26,7 +26,7 @@ export interface FeatureSectionProps {
   onValueChange?: (id: string) => void;
   /** Advance through features on a timer. Default true. */
   autoplay?: boolean;
-  /** Milliseconds per feature. Default 9000, long enough to read each one. */
+  /** Milliseconds per feature. Default 6000, long enough to read each one. */
   interval?: number;
   /** Visual panel side at wide sizes. Default "right". */
   visualPosition?: "left" | "right";
@@ -52,7 +52,7 @@ export function FeatureSection({
   defaultValue,
   onValueChange,
   autoplay = true,
-  interval = 9000,
+  interval = 6000,
   visualPosition = "right",
   className,
 }: FeatureSectionProps) {
@@ -140,9 +140,13 @@ export function FeatureSection({
   return (
     <div
       ref={rootRef}
-      onPointerEnter={() => setHovered(true)}
+      // Only a mouse resting on it, or keyboard focus, holds it still. A tap on
+      // a phone leaves focus behind on the button it touched, which used to
+      // stop the timer for good; now a tap just restarts the countdown, so
+      // the story keeps moving on its own (Elia 12/10).
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={() => document.documentElement.dataset.input === "keyboard" && setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}

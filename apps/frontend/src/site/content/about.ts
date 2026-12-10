@@ -9,16 +9,15 @@ import { routes, site } from "@/site/config";
 export const about = {
   hero: {
     title: "About Much Hope",
-    lead: "Neighbors helping neighbors in San Jose, with warmth, food, and friendship.",
+    lead: "Neighbors helping neighbors in San Jose.",
     image: "/site/photos/thanksgiving-volunteers.webp",
     video: "/site/video/hero-butterfly.mp4",
   },
   mission: {
     heading: "Why We Do It",
     paragraphs: [
-      "Every winter, people sleep outside in the rain and cold around San Jose. Staying warm and dry can be the difference between life and death.",
-      "So we show up with tarps, sleeping bags, hot meals, and time to talk. When someone welcomes it, we pray together.",
-      "Our small team buys supplies with its own money. Every volunteer and every gift helps us reach more people.",
+      "Every winter, people sleep outside in the cold and rain around San Jose. Staying warm and dry can save a life.",
+      "So we bring tarps, sleeping bags, hot meals, and time to talk.",
     ],
     image: "/site/photos/park-conversation.webp",
   },
@@ -34,7 +33,7 @@ export const about = {
       {
         name: "Hot Meals",
         title: "Shelters in Sunnyvale, Palo Alto, and San Jose",
-        description: "Volunteers cook dinner and serve it together, with time to sit and talk.",
+        description: "Volunteers cook dinner, serve it, and sit and talk.",
         image: "/site/photos/kitchen-ham-line.webp",
       },
       {

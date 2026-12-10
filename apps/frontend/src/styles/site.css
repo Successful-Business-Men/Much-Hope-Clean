@@ -1465,22 +1465,6 @@ html[data-input="pointer"] .mh :focus-visible {
     background: var(--color-plum-800);
     color: var(--color-cream-50);
   }
-  .mh .e-view-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: var(--btn-min-h);
-    padding: 0 0.25rem;
-    font-size: var(--btn-font);
-    font-weight: 600;
-    color: var(--color-plum-800);
-    text-decoration: underline;
-    text-underline-offset: 5px;
-    text-decoration-color: var(--color-plum-300, currentColor);
-  }
-  .mh .e-view-btn:hover {
-    text-decoration-color: currentColor;
-  }
   /* Only on a design preview with no events database: a quiet one-line note,
      not a warning box. Production never shows it (see events/page.tsx). */
   .mh .e-note {
@@ -2289,4 +2273,77 @@ html.lenis {
 .mh .site-account:hover {
   border-color: var(--color-gold-500);
   transform: translateY(-1px);
+}
+
+/* ==================================================================
+ * Easier on small phones (accessibility pass, 12/10).
+ * Older visitors and volunteers with weak eyesight mostly use phones,
+ * some as small as 375 x 667. Same type scale and look; the changes are
+ * bigger tap areas, darker small gold text, and one clear action per row.
+ * ================================================================== */
+
+/* Gold that carries small text now clears 4.5:1 on every cream ground
+   (was about 3.9:1). Same hue, one step deeper. */
+.mh {
+  --color-deep-gold: #8c6500;
+}
+
+/* Paragraphs wrap without a lonely last word. */
+.mh :where(p, li, dd) {
+  text-wrap: pretty;
+}
+
+/* Text links inside sentences get a taller tap area (about 44px) without
+   moving the words around them. */
+.mh :where(p) a {
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
+}
+
+/* Events: the calendar always sits under the upcoming list. */
+.mh .e-cal-below {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+.mh .e-cal-heading {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  color: var(--color-plum-900);
+}
+
+/* Contact: Call and Email as two big buttons at the top of the card. */
+.mh .contact-quick {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.mh .contact-quick .p-btn {
+  width: 100%;
+}
+
+@media (max-width: 639.98px) {
+  /* Buttons a little taller on phones: 48px, the size of a thumb. */
+  .mh {
+    --btn-min-h: 3rem;
+  }
+  /* One action per line, full width, so nothing is a small target. */
+  .mh .p-way-body .p-btn,
+  .mh .p-meet-info .p-btn,
+  .mh .contact-form button[type="submit"] {
+    width: 100%;
+  }
+  /* Photos in the Ways to Help row stay wide and short, so the words and
+     the button come into view sooner. */
+  .mh .p-ways .p-way-img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Month names in the date chips read as "Dec", not tracked capitals:
+   mixed case is easier to read at small sizes. */
+.mh .p-next-date span,
+.mh .e-chip span {
+  text-transform: none;
+  letter-spacing: 0;
 }

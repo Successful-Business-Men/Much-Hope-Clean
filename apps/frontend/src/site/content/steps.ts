@@ -5,12 +5,12 @@
 export const volunteerSteps = [
   {
     title: "Create an Account",
-    body: "Sign up with your name, email, and phone so we can reach you.",
+    body: "Your name, email, and phone.",
   },
-  { title: "Pick an Event", body: "Browse our upcoming outreaches and choose a day." },
-  { title: "Choose a Shift", body: "Pick the time that works best for you." },
+  { title: "Pick an Event", body: "Choose a day on the Events page." },
+  { title: "Choose a Shift", body: "Pick a time that works for you." },
   {
     title: "Show Up and Serve",
-    body: "Come on the day, and we will show you what to do.",
+    body: "We will show you what to do.",
   },
 ];

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 import { cn } from "./cn";
 
 export interface Feature {
@@ -40,34 +40,30 @@ export function FeatureSteps({
   autoPlay = true,
 }: FeatureStepsProps) {
   const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Counts only while the steps are on screen, so step 1 is what people see first.
+  const inView = useInView(rootRef, { amount: 0.4 });
   const [current, setCurrent] = useState(0);
-  // Progress is tracked only to time the auto-advance; it is no longer shown.
-  const [, setProgress] = useState(0);
 
-  // With autoPlay on, the steps advance on their own unless reduced motion is
-  // set. Home turns it off so a step never changes while someone is reading.
+  // With autoPlay on, the steps advance on their own while on screen, unless
+  // reduced motion is set. A tap on a step restarts its countdown.
+  // One timer per step: picking a step (or the timer moving on) starts a
+  // fresh full countdown for the step now showing.
+  const [epoch, setEpoch] = useState(0);
   useEffect(() => {
-    if (reduce || !autoPlay) return;
-    const id = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          setCurrent((c) => (c + 1) % features.length);
-          return 0;
-        }
-        return p + 100 / (autoPlayInterval / 100);
-      });
-    }, 100);
-    return () => clearInterval(id);
-  }, [reduce, autoPlay, features.length, autoPlayInterval]);
+    if (reduce || !autoPlay || !inView) return;
+    const id = setTimeout(() => setCurrent((c) => (c + 1) % features.length), autoPlayInterval);
+    return () => clearTimeout(id);
+  }, [reduce, autoPlay, inView, current, epoch, features.length, autoPlayInterval]);
 
   // Hover, focus or a tap makes a step active and restarts its countdown.
   const select = useCallback((i: number) => {
     setCurrent(i);
-    setProgress(0);
+    setEpoch((n) => n + 1);
   }, []);
 
   return (
-    <div className={cn("w-full", className)}>
+    <div ref={rootRef} className={cn("w-full", className)}>
       {title ? (
         <h2 className="mb-10 text-center font-display text-[length:var(--fs-h2)] text-plum-900">{title}</h2>
       ) : null}

@@ -40,7 +40,9 @@ export default function EventCalendar({
   renderEvent,
 }: {
   events: SiteEvent[];
-  renderEvent: (event: SiteEvent) => ReactNode;
+  /** Lists a chosen day's events under the calendar. Left out when the
+   *  cards are already on the page: then choosing an event scrolls to it. */
+  renderEvent?: (event: SiteEvent) => ReactNode;
 }) {
   const today = useMemo(() => new Date(), []);
   const firstEventDay = events.map((event) => parseDay(event.date)).find(Boolean) ?? today;
@@ -162,7 +164,9 @@ export default function EventCalendar({
                         aria-label={label}
                         aria-describedby={popId}
                         aria-pressed={selected === key}
-                        onClick={() => setSelected(selected === key ? null : key)}
+                        onClick={() =>
+                          renderEvent ? setSelected(selected === key ? null : key) : showDetails(key, event.id)
+                        }
                       >
                         {/* The title shows where the bar starts and at the
                             start of each week; on the other days it keeps its
@@ -214,7 +218,7 @@ export default function EventCalendar({
           <p className="e-status">
             <LinkedText text={c.emptyMonth} />
           </p>
-        ) : selectedEvents.length === 0 ? null : (
+        ) : selectedEvents.length === 0 || !renderEvent ? null : (
           <div className="e-list">{selectedEvents.map((event) => renderEvent(event))}</div>
         )}
       </div>

@@ -30,22 +30,22 @@ export const getInvolved = {
       {
         image: "/site/photos/kitchen-turkey-carving.webp",
         title: "Hands-On Outreach",
-        body: "Cook and serve hot meals, hand out supplies, and sit and talk with the people we meet.",
+        body: "Cook and serve meals, hand out supplies, and talk with guests.",
       },
       {
         image: "/site/photos/meal-boxes-spaghetti.webp",
         title: "Make and Pack",
-        body: "Bake treats, make scarves, and pack meals and hygiene kits.",
+        body: "Bake, make scarves, and pack meals and care kits.",
       },
       {
         image: "/site/photos/coat-rack-shopping.webp",
         title: "Run a Drive or Shop",
-        body: "Run a coat drive at your school or church, or buy and wrap a child's Christmas gift.",
+        body: "Collect coats at school or church, or wrap a child's gift.",
       },
       {
         image: "/site/photos/wall-painting-group.webp",
         title: "Groups and Schools",
-        body: "Churches, schools, and companies have painted a shelter and filled backpacks with us. We would love to welcome yours.",
+        body: "Bring your church, school, or company for a day of service.",
         link: { label: "Plan a Group Day", href: routes.contact },
       },
     ],
@@ -53,7 +53,7 @@ export const getInvolved = {
 
   supplies: {
     heading: "Bring Supplies",
-    lead: "Bring any of these to an outreach, and a volunteer will gladly take them from you.",
+    lead: "Bring any of these to an outreach. A volunteer will take them from you.",
     // One sentence that says where and when, linking to the dates.
     where: { text: "Dates and places are on the", link: { label: "Events page", href: routes.events } },
     needed: ["Blankets", "Tarps", "Coats", "Beanies", "New Socks", "Toiletries"],
@@ -62,7 +62,7 @@ export const getInvolved = {
 
   give: {
     heading: "Donate",
-    lead: "Thank you for thinking of us. Our volunteers buy supplies with their own money, so every gift brings food, clothing, and hygiene supplies to more neighbors.",
+    lead: "Thank you. Our volunteers buy supplies with their own money, so every gift reaches more neighbors.",
     card: {
       title: "By Card",
       body: "Donate safely through the Altos Christian Foundation website.",
@@ -70,7 +70,7 @@ export const getInvolved = {
     },
     check: {
       title: "By Check",
-      body: "Please make it out to Much Hope and mail it to:",
+      body: "Make it out to Much Hope and mail it to:",
       address: ["Much Hope", "625 Magdalena Avenue", "Los Altos, CA 94024"],
     },
     // Left empty until the team confirms whether gifts are tax deductible.

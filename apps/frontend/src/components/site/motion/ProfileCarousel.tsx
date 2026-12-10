@@ -109,7 +109,7 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
    */
   useEffect(() => {
     if (!advancing) return;
-    const id = setInterval(() => setCurrentIndex((index) => (index + 1) % count), 3000);
+    const id = setInterval(() => setCurrentIndex((index) => (index + 1) % count), 6000);
     return () => clearInterval(id);
   }, [advancing, count, timerEpoch]);
 
@@ -179,9 +179,11 @@ export function TestimonialCarousel({ items, label, className }: TestimonialCaro
       aria-roledescription="carousel"
       aria-label={label}
       tabIndex={-1}
-      onPointerEnter={() => setPointerOver(true)}
+      // A resting mouse or keyboard focus holds it; a tap on a phone does not,
+      // so the run keeps moving after someone taps a dot (Elia 12/10).
+      onPointerEnter={(event) => event.pointerType === "mouse" && setPointerOver(true)}
       onPointerLeave={() => setPointerOver(false)}
-      onFocusCapture={() => setFocusWithin(true)}
+      onFocusCapture={() => document.documentElement.dataset.input === "keyboard" && setFocusWithin(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setFocusWithin(false);

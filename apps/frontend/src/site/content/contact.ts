@@ -1,5 +1,5 @@
 import { site } from "@/site/config";
-import { known, withoutPlaceholders } from "@/site/placeholder";
+import { known } from "@/site/placeholder";
 
 /**
  * Contact page words, from the Much Hope Website Copy Deck ("Contact page").
@@ -9,9 +9,7 @@ export const contact = {
   hero: {
     title: "Get in Touch",
     // The reply time is still to be confirmed; until then the sentence ends at "reply".
-    lead: withoutPlaceholders(
-      "Questions about an event, a group visit, or a donation? Send us a note and our team will reply [TIMEFRAME, e.g. within a few days].",
-    ),
+    lead: "Call, email, or send us a note. We are happy to help.",
     image: "/site/photos/turkey-carving.webp",
     video: "/site/video/hero-bee.mp4",
   },
@@ -20,6 +18,8 @@ export const contact = {
     email: known(site.email),
     phone: site.phone,
     phoneHref: site.phoneHref,
+    callLabel: "Call Us",
+    emailLabel: "Email Us",
     address: site.mailingAddress,
     facebook: { label: "Much Hope on Facebook", href: site.facebookUrl },
     // Elia: show the church so people know what the place looks like.
